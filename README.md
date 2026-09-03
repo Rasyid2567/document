@@ -63,10 +63,10 @@ app/document/
     ├── page.tsx                              # Route default: File Explorer View
     ├── _components/                          # Reusable components
     │   ├── types.ts                          # Definisi TypeScript typesafe
+    │   ├── documentTagFields.ts              # Definisi kamus kolom-kolom DB sekolah untuk tag template
     │   ├── documentMockData.ts               # Dataset realistis folder, file, master, & siswa
     │   ├── DocumentExplorerShell.tsx         # Layout controller 2-panel Finder & Nav History
     │   ├── FolderTreeSidebar.tsx             # Panel navigasi pohon direktori & pinned item
-    │   ├── VisualMarkingEditorModal.tsx      # Studio visual PDF marking canvas
     │   └── DocumentExportDrawer.tsx          # Drawer wizard ekspor dokumen
     ├── _partials/                            # Komponen single-use File Explorer
     │   ├── FileExplorerToolbar.tsx           # Toolbar Finder nav, search, & view toggle
@@ -77,8 +77,16 @@ app/document/
     │   └── FilePreviewModal.tsx              # Modal pratinjau dokumen (toHide & max-w-4xl)
     └── master-templates/
         ├── page.tsx                          # Route langsung Master Dokumen
-        └── _partials/
-            └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen (layout kompak tanpa ruang kosong berlebih, border kartu tegas, tanpa animasi hover, tanggal pembaruan di samping ukuran kertas, tombol Preview berikon mata di kiri, ShortAction dropdown 3-titik di kanan, jarak bawah layout luas)
+        ├── _partials/
+        │   └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen
+        └── editor/                           # Halaman Mandiri Studio Marking Master Dokumen
+            ├── page.tsx                      # Route entry point /document/master-templates/editor
+            └── _partials/
+                ├── MasterTemplateEditor.tsx  # Kontainer studio 3-kolom & sinkronisasi data
+                ├── StudioHeader.tsx          # App bar studio: navigasi back sleek, label "Form Template Dokumen", zoom slider/scroll (+ dan - step 1%), pemilih ukuran kertas (A4, F4, Letter, Legal, A3), tombol Putar, & Simpan
+                ├── TagListPanel.tsx          # Panel kiri: edit nama template (atas), blanko card refined, daftar tag aktif di lembar & tombol "+ Tambah Tag"
+                ├── CanvasWorkspace.tsx       # Kanvas lembar dokumen bersih dengan bounding box & drag-resize handles
+                └── TagInspectorPanel.tsx     # Inspektor tag: nama tag, pemilih kolom DB (optgroup), slider lebar/tinggi, & kode HEX
 ```
 
 ---
@@ -87,21 +95,29 @@ app/document/
 
 Fitur **Master Dokumen** dirancang untuk kebutuhan pembuatan dokumen cetak massal secara otomatis (seperti Ijazah, Sertifikat Lomba, Piagam Penghargaan, Surat Keterangan Aktif, dan Rapor) menggunakan sistem injeksi data dinamis.
 
-### A. Konsep Kerja Marking Studio
-1. **Blanko Dokumen Digital**: File PDF dasar yang sudah memiliki desain/kop sekolah namun belum memiliki data isian siswa.
-2. **Tag / Variabel Dinamis**: Token sintaks seperti `{{nama}}`, `{{nisn}}`, `{{kelas}}`, `{{jurusan}}`, `{{predikat}}`, `{{nomor_surat}}`, `{{tanggal}}`.
-3. **Sistem Koordinat Relatif Persentase**:
-   - Nilai `x` dan `y` disimpan dalam rentang `0 - 100%` terhadap dimensi halaman dokumen.
-   - Hal ini memastikan posisi teks injeksi tetap presisi di segala ukuran layar maupun resolusi render PDF server-side.
-4. **Anchor Alignment**:
-   - `textAlign === 'center'`: Anchor titik berada di tengah teks (`transform: translate(-50%, -50%)`), sangat ideal untuk Nama Siswa dan Juara/Predikat.
-   - `textAlign === 'left'`: Anchor titik di kiri (`transform: translate(0, -50%)`), cocok untuk baris formulir atau data isian tabular.
-   - `textAlign === 'right'`: Anchor titik di kanan (`transform: translate(-100%, -50%)`), cocok untuk tanggal dan tanda tangan.
+### A. Konsep Kerja Marking Studio (Halaman Mandiri)
+1. **Alur Kerja Unggah Blanko Asli (PDF / Gambar Background)**:
+   - Pengguna mengunggah blanko dokumen fisik/desain asli dalam format PDF atau Gambar (PNG, JPG, SVG, WebP) sebagai latar belakang lembar kerja.
+   - Pilihan unggah tersedia di Sidebar Kiri, App Bar Atas, maupun *Drag-and-Drop* langsung ke kanvas.
+   - Jika blanko belum diunggah, kanvas menyediakan *dropzone* interaktif untuk memudahkan pemilihan berkas.
+2. **Halaman Khusus (Bukan Modal)**: Studio visual marking menggunakan layout layar penuh terdedikasi (`/document/master-templates/editor`) dengan app bar atas, daftar tag & blanko di kiri, lembar dokumen di tengah, dan inspektor di kanan.
+3. **Penempatan Tombol Simpan (Top-Right Sticky)**: Tombol *Simpan Template* diletakkan di sudut kanan atas header studio (`.btn` dengan ikon disket) dengan status *disabled* saat tidak ada perubahan data (`!isDirty`).
+4. **Dimensi Kotak Pembatas (Width & Height)**:
+   - Setiap tag memiliki kontrol `width` (lebar persentase 10% - 95%) dan `height` (tinggi persentase 3% - 30%).
+   - Terdapat gagang pengubah ukuran (*resize handles*) di sisi kanan, bawah, dan sudut kotak untuk penyesuaian langsung di kanvas.
+   - Perataan teks (*text-align* kiri, tengah, kanan) dan perataan vertikal (*top*, *middle*, *bottom*) bekerja presisi di dalam kotak pembatas tersebut.
+5. **Warna Teks Kustom & Kode HEX**:
+   - Operator dapat mengetikkan kode HEX langsung (misal `#1e293b`, `#2563EB`, `#b45309`) dengan validasi real-time.
+   - Dilengkapi swatch pemilih warna sistem (*native color picker*) dan palet preset resmi sertifikat digital.
+6. **Tag / Variabel Dinamis**: Kolom database sekolah dinamis dipetakan ke token sintaks seperti `{{nama}}`, `{{nisn}}`, `{{kelas}}`, `{{jurusan}}`, `{{predikat}}`, `{{nomor_surat}}`, `{{tanggal}}`. Kolom yang sama dapat dipakai berulang kali.
+7. **Sistem Koordinat Relatif Persentase**:
+   - Titik tengah kotak disimpan dalam rentang koordinat `0 - 100%` terhadap dimensi halaman dokumen (`translate(-50%, -50%)`).
+   - Hal ini memastikan posisi teks injeksi tetap presisi di segala resolusi layar maupun engine render PDF server-side.
 
 ### B. Flow Ekspor Dokumen (`DocumentExportDrawer`)
 ```text
 [Katalog Master Dokumen] 
-       │ (Klik tombol "Gunakan")
+       │ (Klik tombol "Preview/Gunakan")
        ▼
 [DocumentExportDrawer] 
        ├─ Step 1: Filter Data Sumber (Pilih Tingkat/Kelas, Jurusan, Pencarian Nama/NISN)
@@ -116,10 +132,10 @@ Fitur **Master Dokumen** dirancang untuk kebutuhan pembuatan dokumen cetak massa
 
 Berikut fokus pengembangan lanjutan untuk modul Master Dokumen:
 
-1. **Penyempurnaan Studio Visual Marking (`VisualMarkingEditorModal.tsx`)**:
+1. **Penyempurnaan Studio Visual Marking (`editor/page.tsx`)**:
    - Fitur unggah file blanko PDF / gambar kustom sendiri oleh operator sekolah.
    - Dukungan multi-halaman dokumen (*multi-page PDF marking*).
-   - Pengaturan tipografi yang lebih kaya (pilihan *font family*, *letter spacing*, *line height*, warna kustom).
+   - Pengaturan tipografi lanjutan (*letter spacing*, *line height*, *font upload*).
    - *Snap-to-grid* dan garis pemandu perataan (*alignment guides*) horizontal & vertikal pada kanvas.
    - Dukungan *QR Code / Barcode Marking* dinamis untuk verifikasi keaslian dokumen digital.
 2. **Katalog & Manajemen Template**:

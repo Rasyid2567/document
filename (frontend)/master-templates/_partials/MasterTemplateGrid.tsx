@@ -112,11 +112,8 @@ function MasterTemplateCard({
           <button
             type="button"
             onClick={() => onUseTemplate(template)}
-            className="btn !h-8 h-8 text-xs px-3.5 flex items-center gap-1.5 shadow-xs font-semibold"
-          >
-            <EyeIcon size={14} weight="bold" />
-            <span>Preview</span>
-          </button>
+            className="btn h-8 text-xs px-3.5 font-semibold"
+          >Preview</button>
 
           {/* 3-Dots Dropdown on the right */}
           <span

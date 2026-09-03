@@ -221,91 +221,124 @@ export const initialMasterTemplates: MasterDocumentTemplate[] = [
     category: 'Kelulusan',
     paperSize: 'A4',
     orientation: 'landscape',
-    blankPdfUrl: '/docs/blanko-sertifikat-kelulusan.pdf',
+    blankPdfUrl: '/sample-blanko-sertifikat.svg',
+    blankFileType: 'image',
+    blankFileName: 'blanko-sertifikat-resmi.svg',
+    blankFileSize: '18 KB',
     updatedAt: '2026-09-02',
     usageCount: 248,
     author: 'Tim Kurikulum',
     markings: [
       {
         id: 'tag-1',
+        name: 'Nama Lengkap Siswa',
+        sourceColumn: 'students.nama',
         tagKey: '{{nama}}',
         label: 'Nama Siswa Lengkap',
         sampleValue: 'MUHAMMAD RIZKY FIRDAUS',
         x: 50,
         y: 43,
+        width: 70,
+        height: 7,
         fontSize: 22,
         fontFamily: 'Helvetica',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'bold',
         fontStyle: 'normal',
         color: '#1e293b',
       },
       {
         id: 'tag-2',
+        name: 'Nomor Induk Siswa Nasional (NISN)',
+        sourceColumn: 'students.nisn',
         tagKey: '{{nisn}}',
         label: 'Nomor Induk Siswa Nasional',
         sampleValue: 'NISN: 0072849182',
         x: 50,
         y: 50,
+        width: 50,
+        height: 5,
         fontSize: 13,
         fontFamily: 'Helvetica',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'normal',
         fontStyle: 'normal',
         color: '#475569',
       },
       {
         id: 'tag-3',
+        name: 'Kompetensi Keahlian (Jurusan)',
+        sourceColumn: 'majors.name',
         tagKey: '{{jurusan}}',
         label: 'Kompetensi Keahlian / Jurusan',
         sampleValue: 'Program Keahlian Rekayasa Perangkat Lunak',
         x: 50,
         y: 56,
+        width: 60,
+        height: 6,
         fontSize: 14,
         fontFamily: 'Helvetica',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'bold',
         fontStyle: 'normal',
         color: '#0f172a',
       },
       {
         id: 'tag-4',
+        name: 'Predikat Kelulusan / Capaian',
+        sourceColumn: 'achievements.predikat',
         tagKey: '{{predikat}}',
         label: 'Predikat Kelulusan',
         sampleValue: 'DENGAN PREDIKAT: SANGAT MEMUASKAN',
         x: 50,
         y: 63,
+        width: 60,
+        height: 6,
         fontSize: 12,
         fontFamily: 'Helvetica',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'bold',
         fontStyle: 'italic',
         color: '#d97706',
       },
       {
         id: 'tag-5',
+        name: 'Nomor Surat / Sertifikat',
+        sourceColumn: 'documents.document_number',
         tagKey: '{{nomor_surat}}',
         label: 'Nomor Sertifikat',
         sampleValue: 'No: 421.5/108/SMK-TI/VI/2026',
         x: 50,
         y: 33,
+        width: 50,
+        height: 5,
         fontSize: 11,
         fontFamily: 'Courier',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'normal',
         fontStyle: 'normal',
         color: '#64748b',
       },
       {
         id: 'tag-6',
+        name: 'Tanggal Penerbitan Dokumen',
+        sourceColumn: 'documents.issue_date',
         tagKey: '{{tanggal}}',
         label: 'Tanggal Penerbitan',
         sampleValue: 'Jakarta, 18 Juni 2026',
         x: 75,
         y: 77,
+        width: 35,
+        height: 5,
         fontSize: 11,
         fontFamily: 'Helvetica',
         textAlign: 'center',
+        verticalAlign: 'middle',
         fontWeight: 'normal',
         fontStyle: 'normal',
         color: '#334155',
@@ -604,3 +637,53 @@ export const sampleStudents: StudentDataSource[] = [
     tanggalLahir: '12 April 2008',
   },
 ];
+
+const MASTER_TEMPLATES_STORAGE_KEY = 'sipas_document_master_templates_v2';
+
+export function getMasterTemplates(): MasterDocumentTemplate[] {
+  if (typeof window === 'undefined') return initialMasterTemplates;
+  try {
+    const saved = localStorage.getItem(MASTER_TEMPLATES_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {
+    console.error('Failed to load master templates from storage', e);
+  }
+  return initialMasterTemplates;
+}
+
+export function saveMasterTemplateToStorage(template: MasterDocumentTemplate): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getMasterTemplates();
+    const index = current.findIndex((t) => t.id === template.id);
+    let updated: MasterDocumentTemplate[];
+    if (index >= 0) {
+      updated = [...current];
+      updated[index] = template;
+    } else {
+      updated = [template, ...current];
+    }
+    localStorage.setItem(MASTER_TEMPLATES_STORAGE_KEY, JSON.stringify(updated));
+  } catch (e) {
+    console.error('Failed to save master template to storage', e);
+  }
+}
+
+export function deleteMasterTemplateFromStorage(id: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getMasterTemplates();
+    const updated = current.filter((t) => t.id !== id);
+    localStorage.setItem(MASTER_TEMPLATES_STORAGE_KEY, JSON.stringify(updated));
+  } catch (e) {
+    console.error('Failed to delete master template from storage', e);
+  }
+}
+
+export function getMasterTemplateById(id: string): MasterDocumentTemplate | null {
+  const templates = getMasterTemplates();
+  return templates.find((t) => t.id === id) || null;
+}

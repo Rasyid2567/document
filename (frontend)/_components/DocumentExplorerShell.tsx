@@ -15,7 +15,6 @@ import FileGridView from '../_partials/FileGridView';
 import FileListView from '../_partials/FileListView';
 import FilePreviewModal from '../_partials/FilePreviewModal';
 import MasterTemplateGrid from '../master-templates/_partials/MasterTemplateGrid';
-import VisualMarkingEditorModal from './VisualMarkingEditorModal';
 import DocumentExportDrawer from './DocumentExportDrawer';
 import Confirm from '@/externals/components/popups/Confirm';
 import {
@@ -27,7 +26,8 @@ import {
 import {
   initialFolders,
   initialFiles,
-  initialMasterTemplates,
+  getMasterTemplates,
+  deleteMasterTemplateFromStorage,
 } from './documentMockData';
 import { toast } from 'react-toastify';
 import { cn } from '@/externals/utils/fe';
@@ -54,9 +54,14 @@ export default function DocumentExplorerShell({
   // State for directories and files
   const [folders, setFolders] = useState<FolderNode[]>(initialFolders);
   const [files, setFiles] = useState<FileItem[]>(initialFiles);
-  const [masterTemplates, setMasterTemplates] = useState<MasterDocumentTemplate[]>(
-    initialMasterTemplates
+  const [masterTemplates, setMasterTemplates] = useState<MasterDocumentTemplate[]>(() =>
+    getMasterTemplates()
   );
+
+  // Sync templates on navigation or pathname change
+  useEffect(() => {
+    setMasterTemplates(getMasterTemplates());
+  }, [pathname]);
 
   // Active folder / special filter
   const [activeFolderId, setActiveFolderId] = useState<string | null>(() => {
@@ -71,8 +76,6 @@ export default function DocumentExplorerShell({
 
   // Master templates UI states
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
-  const [editingTemplate, setEditingTemplate] = useState<MasterDocumentTemplate | null>(null);
-  const [showMarkingModal, setShowMarkingModal] = useState(false);
   const [exportingTemplate, setExportingTemplate] = useState<MasterDocumentTemplate | null>(null);
   const [showExportDrawer, setShowExportDrawer] = useState(false);
   const [deletingTemplateId, setDeletingTemplateId] = useState<string | null>(null);
@@ -248,51 +251,11 @@ export default function DocumentExplorerShell({
 
   // Master Template Actions
   const handleCreateNewTemplate = () => {
-    const newTpl: MasterDocumentTemplate = {
-      id: `mt-${Date.now()}`,
-      title: 'Template Dokumen Baru',
-      description: 'Konfigurasi cetak sertifikat / piagam baru dengan marking visual.',
-      category: 'Sertifikat',
-      paperSize: 'A4',
-      orientation: 'landscape',
-      blankPdfUrl: '/docs/blanko-baru.pdf',
-      updatedAt: '2026-09-03',
-      usageCount: 0,
-      author: 'Administrator',
-      markings: [
-        {
-          id: `tag-${Date.now()}-1`,
-          tagKey: '{{nama}}',
-          label: 'Nama Siswa',
-          sampleValue: 'NAMA LENGKAP SISWA',
-          x: 50,
-          y: 45,
-          fontSize: 20,
-          fontFamily: 'Helvetica',
-          textAlign: 'center',
-          fontWeight: 'bold',
-          fontStyle: 'normal',
-          color: '#0f172a',
-        },
-      ],
-    };
-    setEditingTemplate(newTpl);
-    setShowMarkingModal(true);
+    router.push('/document/master-templates/editor');
   };
 
   const handleEditTemplate = (tpl: MasterDocumentTemplate) => {
-    setEditingTemplate(tpl);
-    setShowMarkingModal(true);
-  };
-
-  const handleSaveTemplate = (updated: MasterDocumentTemplate) => {
-    setMasterTemplates((prev) => {
-      const exists = prev.some((t) => t.id === updated.id);
-      if (exists) {
-        return prev.map((t) => (t.id === updated.id ? updated : t));
-      }
-      return [updated, ...prev];
-    });
+    router.push(`/document/master-templates/editor?id=${tpl.id}`);
   };
 
   const handleDeleteTemplate = (id: string) => {
@@ -301,6 +264,7 @@ export default function DocumentExplorerShell({
 
   const confirmDeleteTemplate = () => {
     if (!deletingTemplateId) return;
+    deleteMasterTemplateFromStorage(deletingTemplateId);
     setMasterTemplates((prev) => prev.filter((t) => t.id !== deletingTemplateId));
     toast.success('Master Dokumen berhasil dihapus.');
     setDeletingTemplateId(null);
@@ -451,16 +415,6 @@ export default function DocumentExplorerShell({
         onClose={() => setPreviewingFile(null)}
         file={previewingFile}
         onDownload={handleDownloadFile}
-      />
-
-      <VisualMarkingEditorModal
-        show={showMarkingModal}
-        onClose={() => {
-          setShowMarkingModal(false);
-          setEditingTemplate(null);
-        }}
-        template={editingTemplate}
-        onSaveTemplate={handleSaveTemplate}
       />
 
       <DocumentExportDrawer

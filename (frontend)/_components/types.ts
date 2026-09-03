@@ -32,15 +32,19 @@ export interface FileItem {
 
 export interface MarkingTag {
   id: string;
-  tagKey: string; // e.g. '{{nama}}', '{{nisn}}'
-  label: string;
+  name?: string; // Human label, e.g. 'Nama Lengkap Siswa'
+  sourceColumn?: string; // Database column, e.g. 'students.nama'
+  tagKey: string; // Token placeholder, e.g. '{{nama}}'
+  label?: string; // Backwards compatibility fallback
   sampleValue: string;
   x: number; // percentage 0 - 100
   y: number; // percentage 0 - 100
-  width?: number; // percentage 0 - 100 or auto
+  width?: number; // percentage 5 - 100
+  height?: number; // percentage 2 - 50
   fontSize: number; // pt
   fontFamily: 'Helvetica' | 'Times-Roman' | 'Courier';
   textAlign: 'left' | 'center' | 'right';
+  verticalAlign?: 'top' | 'middle' | 'bottom';
   fontWeight: 'normal' | 'bold';
   fontStyle: 'normal' | 'italic';
   color: string;
@@ -51,9 +55,12 @@ export interface MasterDocumentTemplate {
   title: string;
   description: string;
   category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa';
-  paperSize: 'A4' | 'F4';
+  paperSize: 'A4' | 'F4' | 'Letter' | 'Legal' | 'A3';
   orientation: 'landscape' | 'portrait';
-  blankPdfUrl: string;
+  blankPdfUrl?: string;
+  blankFileType?: 'pdf' | 'image';
+  blankFileName?: string;
+  blankFileSize?: string;
   markings: MarkingTag[];
   updatedAt: string;
   usageCount: number;
