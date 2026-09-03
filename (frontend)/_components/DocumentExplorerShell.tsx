@@ -71,7 +71,6 @@ export default function DocumentExplorerShell({
 
   // Master templates UI states
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
-  const [templateCategoryFilter, setTemplateCategoryFilter] = useState<string>('Semua');
   const [editingTemplate, setEditingTemplate] = useState<MasterDocumentTemplate | null>(null);
   const [showMarkingModal, setShowMarkingModal] = useState(false);
   const [exportingTemplate, setExportingTemplate] = useState<MasterDocumentTemplate | null>(null);
@@ -211,9 +210,6 @@ export default function DocumentExplorerShell({
   // Filtered master templates
   const filteredTemplates = useMemo(() => {
     return masterTemplates.filter((t) => {
-      if (templateCategoryFilter !== 'Semua' && t.category !== templateCategoryFilter) {
-        return false;
-      }
       if (templateSearchQuery) {
         const q = templateSearchQuery.toLowerCase();
         return (
@@ -224,7 +220,7 @@ export default function DocumentExplorerShell({
       }
       return true;
     });
-  }, [masterTemplates, templateCategoryFilter, templateSearchQuery]);
+  }, [masterTemplates, templateSearchQuery]);
 
   const handleDeleteFile = (fileId: string) => {
     setDeletingFileId(fileId);
@@ -410,42 +406,24 @@ export default function DocumentExplorerShell({
               {/* Actions & Filters */}
               <div className="flex items-center gap-2.5">
                 {/* Search */}
-                <div className="relative w-48 sm:w-56">
+                <div className="relative w-52 sm:w-64 h-8">
                   <MagnifyingGlassIcon
                     size={14}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                   />
                   <input
                     type="text"
                     placeholder="Cari master template..."
                     value={templateSearchQuery}
                     onChange={(e) => setTemplateSearchQuery(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-100 text-xs border border-transparent focus:border-primary/40 rounded-lg outline-hidden text-slate-700"
+                    className="w-full h-8 pl-8 pr-3 bg-slate-100 text-xs border border-transparent focus:border-primary/40 rounded-lg outline-hidden text-slate-700 leading-none"
                   />
-                </div>
-
-                {/* Category Filter */}
-                <div className="hidden md:flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs font-semibold text-slate-600">
-                  {['Semua', 'Kelulusan', 'Piagam', 'Surat Resmi'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setTemplateCategoryFilter(cat)}
-                      className={cn(
-                        'px-2.5 py-1 rounded-md transition-colors',
-                        templateCategoryFilter === cat
-                          ? 'bg-white text-primary shadow-xs font-bold'
-                          : 'hover:text-slate-900'
-                      )}
-                    >
-                      {cat}
-                    </button>
-                  ))}
                 </div>
 
                 {/* Create New Master Template */}
                 <button
                   onClick={handleCreateNewTemplate}
-                  className="btn text-xs py-1.5 px-3.5 flex items-center gap-1.5 shadow-xs"
+                  className="btn !h-8 h-8 text-xs px-3.5 flex items-center gap-1.5 shadow-xs"
                 >
                   <PlusIcon size={15} weight="bold" />
                   <span>Tambah Master</span>

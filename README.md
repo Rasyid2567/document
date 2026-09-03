@@ -78,7 +78,7 @@ app/document/
     └── master-templates/
         ├── page.tsx                          # Route langsung Master Dokumen
         └── _partials/
-            └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen
+            └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen (layout kompak tanpa ruang kosong berlebih, border kartu tegas, tanpa animasi hover, tanggal pembaruan di samping ukuran kertas, tombol Preview berikon mata di kiri, ShortAction dropdown 3-titik di kanan, jarak bawah layout luas)
 ```
 
 ---

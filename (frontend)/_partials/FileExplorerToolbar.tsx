@@ -102,17 +102,17 @@ export default function FileExplorerToolbar({
       {/* Action Controls */}
       <div className="flex items-center gap-2.5">
         {/* Search Input */}
-        <div className="relative w-52 sm:w-64">
+        <div className="relative w-52 sm:w-64 h-8">
           <MagnifyingGlassIcon
             size={14}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
             type="text"
             placeholder="Cari berkas di sini..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-xs border border-transparent focus:border-primary/40 rounded-lg outline-hidden transition-all text-slate-700"
+            className="w-full h-8 pl-8 pr-7 bg-slate-100/90 hover:bg-slate-100 focus:bg-white text-xs border border-transparent focus:border-primary/40 rounded-lg outline-hidden transition-all text-slate-700 leading-none"
           />
           {searchQuery && (
             <button
@@ -125,12 +125,12 @@ export default function FileExplorerToolbar({
         </div>
 
         {/* View Mode Switcher (Grid / List) */}
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+        <div className="flex items-center h-8 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
           <button
             onClick={() => onViewModeChange('grid')}
             title="Tampilan Kisi (Grid)"
             className={cn(
-              'p-1.5 rounded-md text-xs transition-colors',
+              'h-full px-2 rounded-md text-xs flex items-center justify-center transition-colors',
               viewMode === 'grid'
                 ? 'bg-white text-primary shadow-xs font-bold'
                 : 'text-slate-500 hover:text-slate-800'
@@ -142,7 +142,7 @@ export default function FileExplorerToolbar({
             onClick={() => onViewModeChange('list')}
             title="Tampilan Daftar (List)"
             className={cn(
-              'p-1.5 rounded-md text-xs transition-colors',
+              'h-full px-2 rounded-md text-xs flex items-center justify-center transition-colors',
               viewMode === 'list'
                 ? 'bg-white text-primary shadow-xs font-bold'
                 : 'text-slate-500 hover:text-slate-800'
