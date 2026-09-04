@@ -19,7 +19,7 @@ import {
 } from '@phosphor-icons/react';
 import { cn } from '@/externals/utils/fe';
 import { MasterDocumentTemplate, StudentDataSource } from './types';
-import { sampleStudents } from './documentMockData';
+import { sampleStudents, defaultStudentGrades } from './documentMockData';
 import { toast } from 'react-toastify';
 
 interface DocumentExportDrawerProps {
@@ -41,6 +41,7 @@ export default function DocumentExportDrawer({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedStudentIds, setSelectedStudentIds] = useState<number[]>([1, 2, 3]);
   const [previewStudentId, setPreviewStudentId] = useState<number>(1);
+  const [previewPage, setPreviewPage] = useState<number>(1);
   const [exportFormat, setExportFormat] = useState<'merged_pdf' | 'zip_pdf'>('merged_pdf');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationProgress, setGenerationProgress] = useState<number>(0);
@@ -319,90 +320,236 @@ export default function DocumentExportDrawer({
 
           {/* Right Column: Live Injected PDF Preview */}
           <div className="flex-1 bg-slate-800 p-4 sm:p-6 flex flex-col items-center justify-center overflow-hidden relative select-none">
-            {/* Top Indicator */}
-            <div className="w-full max-w-xl flex items-center justify-between text-slate-300 text-xs mb-3 px-1">
-              <div className="flex items-center gap-1.5">
-                <SparkleIcon size={14} className="text-amber-400" weight="fill" />
-                <span className="font-semibold text-[11px]">
-                  Live Injeksi Data: <strong className="text-white">{previewStudent?.nama}</strong>
-                </span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono">
-                {previewStudent?.kelas} • {previewStudent?.nisn}
-              </span>
-            </div>
+            {/* Top Indicator & Multi-Page Navigation */}
+            {(() => {
+              const tableTag = template.markings.find((m) => m.type === 'table');
+              const studentGrades = previewStudent?.gradesTable || defaultStudentGrades;
+              const rowsPerPage = tableTag
+                ? Math.max(2, Math.floor(((tableTag.height || 40) / 100) * 16))
+                : 7;
+              const totalPreviewPages = tableTag
+                ? Math.max(1, Math.ceil(studentGrades.length / rowsPerPage))
+                : 1;
+
+              return (
+                <div className="w-full max-w-xl flex items-center justify-between text-slate-300 text-xs mb-3 px-1">
+                  <div className="flex items-center gap-1.5">
+                    <SparkleIcon size={14} className="text-amber-400" weight="fill" />
+                    <span className="font-semibold text-[11px]">
+                      Live Injeksi Data: <strong className="text-white">{previewStudent?.nama}</strong>
+                    </span>
+                  </div>
+
+                  {totalPreviewPages > 1 ? (
+                    <div className="flex items-center gap-2 bg-slate-900/80 px-2 py-0.5 rounded-lg border border-slate-700">
+                      <button
+                        type="button"
+                        disabled={previewPage <= 1}
+                        onClick={() => setPreviewPage((p) => Math.max(1, p - 1))}
+                        className="p-1 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                        title="Halaman Sebelumnya"
+                      >
+                        <CaretLeftIcon size={12} weight="bold" />
+                      </button>
+                      <span className="text-[10px] font-mono text-amber-300 font-bold">
+                        Halaman {previewPage} / {totalPreviewPages}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={previewPage >= totalPreviewPages}
+                        onClick={() => setPreviewPage((p) => Math.min(totalPreviewPages, p + 1))}
+                        className="p-1 text-slate-400 hover:text-white disabled:opacity-30 cursor-pointer"
+                        title="Halaman Berikutnya"
+                      >
+                        <CaretRightIcon size={12} weight="bold" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {previewStudent?.kelas} • {previewStudent?.nisn}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Injected PDF Canvas Preview */}
-            <div
-              className={cn(
-                'relative bg-white shadow-2xl rounded-sm border border-slate-400/30 overflow-hidden flex flex-col justify-between transition-all duration-300',
-                template.orientation === 'landscape'
-                  ? 'w-full max-w-xl aspect-[1.414/1]'
-                  : 'h-full max-h-[440px] aspect-[1/1.414]'
-              )}
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle, #f8fafc 1px, transparent 1px), linear-gradient(to right, #fcfcfc, #ffffff, #fcfcfc)',
-                backgroundSize: '18px 18px',
-              }}
-            >
-              {/* Ornaments */}
-              <div className="absolute inset-2 sm:inset-3 border-2 border-amber-600/40 rounded pointer-events-none" />
-              <div className="absolute inset-3 sm:inset-4 border border-dashed border-amber-600/30 rounded pointer-events-none" />
+            {(() => {
+              const tableTag = template.markings.find((m) => m.type === 'table');
+              const studentGrades = previewStudent?.gradesTable || defaultStudentGrades;
+              const rowsPerPage = tableTag
+                ? Math.max(2, Math.floor(((tableTag.height || 40) / 100) * 16))
+                : 7;
+              const totalPreviewPages = tableTag
+                ? Math.max(1, Math.ceil(studentGrades.length / rowsPerPage))
+                : 1;
 
-              {/* Header */}
-              <div className="text-center pt-5 sm:pt-6 pointer-events-none select-none opacity-50">
-                <div className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest text-slate-800">
-                  PEMERINTAH PROVINSI • DINAS PENDIDIKAN
-                </div>
-                <div className="text-[10px] sm:text-xs font-black tracking-wider text-amber-800 mt-0.5">
-                  SMK TEKNOLOGI INFORMASI NUSANTARA
-                </div>
-                <div className="w-16 h-0.5 bg-amber-700/60 mx-auto mt-1" />
-              </div>
+              return (
+                <div
+                  className={cn(
+                    'relative bg-white shadow-2xl rounded-sm border border-slate-400/30 overflow-hidden flex flex-col justify-between transition-all duration-300',
+                    template.orientation === 'landscape'
+                      ? 'w-full max-w-xl aspect-[1.414/1]'
+                      : 'h-full max-h-[440px] aspect-[1/1.414]'
+                  )}
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(circle, #f8fafc 1px, transparent 1px), linear-gradient(to right, #fcfcfc, #ffffff, #fcfcfc)',
+                    backgroundSize: '18px 18px',
+                  }}
+                >
+                  {/* Ornaments */}
+                  <div className="absolute inset-2 sm:inset-3 border-2 border-amber-600/40 rounded pointer-events-none" />
+                  <div className="absolute inset-3 sm:inset-4 border border-dashed border-amber-600/30 rounded pointer-events-none" />
 
-              {/* Injected Markings */}
-              {template.markings.map((tag) => {
-                const injectedVal = getInjectedValue(tag.tagKey, tag.sampleValue);
-
-                return (
-                  <div
-                    key={tag.id}
-                    style={{
-                      left: `${tag.x}%`,
-                      top: `${tag.y}%`,
-                      transform:
-                        tag.textAlign === 'center'
-                          ? 'translate(-50%, -50%)'
-                          : tag.textAlign === 'right'
-                          ? 'translate(-100%, -50%)'
-                          : 'translate(0, -50%)',
-                      fontSize: `${tag.fontSize}px`,
-                      fontFamily: tag.fontFamily,
-                      textAlign: tag.textAlign,
-                      fontWeight: tag.fontWeight,
-                      fontStyle: tag.fontStyle,
-                      color: tag.color,
-                    }}
-                    className="absolute px-1 whitespace-nowrap pointer-events-none"
-                  >
-                    <span>{injectedVal}</span>
+                  {/* Header */}
+                  <div className="text-center pt-4 sm:pt-5 pointer-events-none select-none opacity-40">
+                    <div className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest text-slate-800">
+                      PEMERINTAH PROVINSI • DINAS PENDIDIKAN
+                    </div>
+                    <div className="text-[9px] sm:text-[11px] font-black tracking-wider text-amber-800 mt-0.5">
+                      SMK TEKNOLOGI INFORMASI NUSANTARA
+                    </div>
+                    <div className="w-16 h-0.5 bg-amber-700/60 mx-auto mt-1" />
                   </div>
-                );
-              })}
 
-              {/* Footer */}
-              <div className="flex justify-between items-end px-8 pb-4 pointer-events-none select-none opacity-50 text-[9px] text-slate-700">
-                <div>
-                  <div>Mengetahui,</div>
-                  <div className="font-bold mt-4">Kepala Sekolah</div>
+                  {/* Injected Markings (Filtered for current previewPage) */}
+                  {template.markings
+                    .filter((tag) => {
+                      if (tag.showOnAllPages) return true;
+                      if (tag.type === 'table') {
+                        const pIdx = previewPage - 1;
+                        return pIdx < totalPreviewPages;
+                      }
+                      return (tag.pageNumber || 1) === previewPage;
+                    })
+                    .map((tag) => {
+                      if (tag.type === 'table') {
+                        const pIdx = previewPage - 1;
+                        const pageSlice = studentGrades.slice(
+                          pIdx * rowsPerPage,
+                          (pIdx + 1) * rowsPerPage
+                        );
+                        const cols = tag.tableConfig?.columns || [
+                          { key: 'no', label: 'No', widthPercent: 6, align: 'center' },
+                          { key: 'mapel', label: 'Mata Pelajaran', widthPercent: 32, align: 'left' },
+                          { key: 'nilai', label: 'Nilai Akhir', widthPercent: 12, align: 'center' },
+                          { key: 'predikat', label: 'Predikat', widthPercent: 12, align: 'center' },
+                          { key: 'deskripsi', label: 'Capaian Kompetensi', widthPercent: 38, align: 'left' },
+                        ];
+
+                        return (
+                          <div
+                            key={tag.id}
+                            style={{
+                              left: `${tag.x}%`,
+                              top: `${tag.y}%`,
+                              width: `${tag.width || 92}%`,
+                              height: `${tag.height || 40}%`,
+                              transform: 'translate(-50%, -50%)',
+                            }}
+                            className="absolute bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden text-[8px] pointer-events-none z-10"
+                          >
+                            {/* Table Header */}
+                            <div
+                              style={{ backgroundColor: tag.tableConfig?.headerBg || '#f1f5f9' }}
+                              className="flex items-center border-b border-slate-300 font-bold text-slate-800 text-[8px] shrink-0 py-0.5"
+                            >
+                              {cols.map((col, cIdx) => (
+                                <div
+                                  key={cIdx}
+                                  style={{
+                                    width: `${col.widthPercent || 20}%`,
+                                    textAlign: col.align || 'left',
+                                  }}
+                                  className="px-1 truncate"
+                                >
+                                  {col.label}
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Table Rows */}
+                            <div className="flex-1 divide-y divide-slate-100 overflow-hidden text-slate-700">
+                              {pageSlice.map((row: any, rIdx: number) => (
+                                <div key={rIdx} className="flex items-center py-0.5">
+                                  {cols.map((col, cIdx) => (
+                                    <div
+                                      key={cIdx}
+                                      style={{
+                                        width: `${col.widthPercent || 20}%`,
+                                        textAlign: col.align || 'left',
+                                      }}
+                                      className="px-1 truncate"
+                                    >
+                                      {row[col.key] !== undefined
+                                        ? String(row[col.key])
+                                        : row.capaian || '-'}
+                                    </div>
+                                  ))}
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Table Footer */}
+                            <div className="px-1.5 py-0.5 bg-slate-50 border-t border-slate-200 text-[7px] text-slate-400 flex items-center justify-between">
+                              <span>
+                                Hal. {previewPage} • Baris {pIdx * rowsPerPage + 1} -{' '}
+                                {Math.min((pIdx + 1) * rowsPerPage, studentGrades.length)} dari{' '}
+                                {studentGrades.length} Mapel
+                              </span>
+                              {previewPage > 1 && (
+                                <span className="font-semibold text-amber-700 bg-amber-50 px-1 rounded">
+                                  Lanjutan Rapor
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      const injectedVal = getInjectedValue(tag.tagKey, tag.sampleValue);
+                      return (
+                        <div
+                          key={tag.id}
+                          style={{
+                            left: `${tag.x}%`,
+                            top: `${tag.y}%`,
+                            transform:
+                              tag.textAlign === 'center'
+                                ? 'translate(-50%, -50%)'
+                                : tag.textAlign === 'right'
+                                ? 'translate(-100%, -50%)'
+                                : 'translate(0, -50%)',
+                            fontSize: `${tag.fontSize}px`,
+                            fontFamily: tag.fontFamily,
+                            textAlign: tag.textAlign,
+                            fontWeight: tag.fontWeight,
+                            fontStyle: tag.fontStyle,
+                            color: tag.color,
+                            opacity: tag.opacity !== undefined ? tag.opacity : 1,
+                          }}
+                          className="absolute px-1 whitespace-pre-line pointer-events-none"
+                        >
+                          <span>{injectedVal}</span>
+                        </div>
+                      );
+                    })}
+
+                  {/* Footer */}
+                  <div className="flex justify-between items-end px-8 pb-4 pointer-events-none select-none opacity-50 text-[9px] text-slate-700">
+                    <div>
+                      <div>Mengetahui,</div>
+                      <div className="font-bold mt-4">Kepala Sekolah</div>
+                    </div>
+                    <div className="text-right">
+                      <div>Ditetapkan di Jakarta,</div>
+                      <div className="font-bold mt-4">Waka Kurikulum</div>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div>Ditetapkan di Jakarta,</div>
-                  <div className="font-bold mt-4">Waka Kurikulum</div>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             <div className="text-[10px] text-slate-400 mt-2 text-center">
               Pratinjau akurat hasil cetak data siswa terpilih pada blanko master.

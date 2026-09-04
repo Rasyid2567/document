@@ -1,14 +1,24 @@
+import { TagColumnType, TableColumnDef } from './types';
+
 export interface DbTagColumnDefinition {
   id: string;
   name: string;
   sourceColumn: string;
   tagKey: string;
-  category: 'Data Siswa' | 'Akademik & Kelas' | 'Nilai & Prestasi' | 'Sekolah & Pengesahan';
+  type?: TagColumnType; // 'field' | 'table'
+  category:
+    | 'Data Siswa'
+    | 'Akademik & Kelas'
+    | 'Nilai & Prestasi'
+    | 'Sekolah & Pengesahan'
+    | 'Tabel Rapor & Akademik';
   sampleValue: string;
   defaultWidth: number;
   defaultHeight: number;
   defaultAlign: 'left' | 'center' | 'right';
   description?: string;
+  tableColumns?: TableColumnDef[];
+  sampleRows?: Record<string, any>[];
 }
 
 export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
@@ -260,5 +270,90 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     defaultWidth: 35,
     defaultHeight: 5,
     defaultAlign: 'center',
+  },
+
+  // 5. TABEL RAPOR & AKADEMIK (TIPE TABLE)
+  {
+    id: 'col-table-rapor-grades',
+    name: 'Tabel Nilai Rapor Siswa & Capaian',
+    sourceColumn: 'grades.rapor_nilai_table',
+    tagKey: '{{tabel_nilai_rapor}}',
+    type: 'table',
+    category: 'Tabel Rapor & Akademik',
+    sampleValue: 'Tabel 14 Mata Pelajaran (Nilai Akhir & Capaian Kompetensi)',
+    defaultWidth: 94,
+    defaultHeight: 38,
+    defaultAlign: 'left',
+    description: 'Matriks tabular nilai rapor seluruh mata pelajaran semester dengan deskripsi capaian',
+    tableColumns: [
+      { key: 'no', label: 'No', widthPercent: 6, align: 'center' },
+      { key: 'mapel', label: 'Mata Pelajaran', widthPercent: 32, align: 'left' },
+      { key: 'nilai', label: 'Nilai Akhir', widthPercent: 12, align: 'center' },
+      { key: 'predikat', label: 'Predikat', widthPercent: 12, align: 'center' },
+      { key: 'deskripsi', label: 'Capaian Kompetensi', widthPercent: 38, align: 'left' },
+    ],
+    sampleRows: [
+      { no: 1, mapel: 'Pendidikan Agama Islam dan Budi Pekerti', nilai: 88, predikat: 'A', deskripsi: 'Menunjukkan pemahaman mendalam tentang konsep keimanan dan toleransi.' },
+      { no: 2, mapel: 'Pendidikan Pancasila', nilai: 86, predikat: 'A', deskripsi: 'Sangat baik dalam menganalisis penerapan nilai-nilai Pancasila dalam kehidupan.' },
+      { no: 3, mapel: 'Bahasa Indonesia', nilai: 84, predikat: 'B', deskripsi: 'Terampil mengevaluasi teks laporan hasil observasi dan teks eksposisi.' },
+      { no: 4, mapel: 'Matematika (Umum)', nilai: 90, predikat: 'A', deskripsi: 'Sangat menguasai sistem persamaan linear dan barisan deret geometri.' },
+      { no: 5, mapel: 'Bahasa Inggris', nilai: 85, predikat: 'A', deskripsi: 'Mampu berkomunikasi lisan dan tulisan dalam konteks profesional formal.' },
+      { no: 6, mapel: 'Informatika', nilai: 94, predikat: 'A', deskripsi: 'Sangat mahir berpikir komputasional, struktur algoritma dan pemrograman Python.' },
+      { no: 7, mapel: 'Projek IPAS (Ilmu Pengetahuan Alam & Sosial)', nilai: 82, predikat: 'B', deskripsi: 'Baik dalam menganalisis fenomena zat, perubahan energi, dan interaksi sosial.' },
+      { no: 8, mapel: 'Pendidikan Jasmani, Olahraga, dan Kesehatan', nilai: 87, predikat: 'A', deskripsi: 'Menunjukkan kebugaran jasmani dan sportivitas tinggi dalam permainan bola besar.' },
+      { no: 9, mapel: 'Sejarah Indonesia', nilai: 83, predikat: 'B', deskripsi: 'Memahami kronologi peristiwa proklamasi kemerdekaan Republik Indonesia.' },
+      { no: 10, mapel: 'Seni Budaya & Keterampilan', nilai: 85, predikat: 'A', deskripsi: 'Kreatif dalam merancang karya seni rupa dua dimensi bertema budaya lokal.' },
+      { no: 11, mapel: 'Muatan Lokal (Bahasa Sunda)', nilai: 81, predikat: 'B', deskripsi: 'Mampu menyusun teks paguneman dan memahami undak-usuk basa secara tepat.' },
+      { no: 12, mapel: 'Dasar-Dasar Kejuruan Rekayasa Perangkat Lunak', nilai: 92, predikat: 'A', deskripsi: 'Sangat terampil dalam pemodelan perangkat lunak dan arsitektur database relasional.' },
+      { no: 13, mapel: 'Pemrograman Web & Perangkat Bergerak', nilai: 91, predikat: 'A', deskripsi: 'Menguasai pembuatan REST API modern, React components, dan styling responsif.' },
+      { no: 14, mapel: 'Basis Data & SQL Modern', nilai: 89, predikat: 'A', deskripsi: 'Mahir merancang skema normalisasi tabel, index query, dan optimasi query join.' },
+    ],
+  },
+  {
+    id: 'col-table-ekstrakurikuler',
+    name: 'Tabel Ekstrakurikuler',
+    sourceColumn: 'extracurricular.rapor_table',
+    tagKey: '{{tabel_ekstrakurikuler}}',
+    type: 'table',
+    category: 'Tabel Rapor & Akademik',
+    sampleValue: 'Tabel Nilai & Keterangan Kegiatan Ekstrakurikuler Siswa',
+    defaultWidth: 94,
+    defaultHeight: 18,
+    defaultAlign: 'left',
+    description: 'Tabel keikutsertaan ekskul sekolah beserta capaian dan keterangannya',
+    tableColumns: [
+      { key: 'no', label: 'No', widthPercent: 8, align: 'center' },
+      { key: 'kegiatan', label: 'Kegiatan Ekstrakurikuler', widthPercent: 42, align: 'left' },
+      { key: 'predikat', label: 'Predikat', widthPercent: 15, align: 'center' },
+      { key: 'keterangan', label: 'Keterangan Capaian', widthPercent: 35, align: 'left' },
+    ],
+    sampleRows: [
+      { no: 1, kegiatan: 'Pramuka (Wajib Gugus Depan)', predikat: 'Sangat Baik (A)', keterangan: 'Aktif mengikuti perkemahan dan disiplin latihan kepramukaan.' },
+      { no: 2, kegiatan: 'Club Robotika & IoT Coding', predikat: 'Sangat Baik (A)', keterangan: 'Juara harapan 1 kompetisi perakitan robot mikrokontroler regional.' },
+      { no: 3, kegiatan: 'Palang Merah Remaja (PMR)', predikat: 'Baik (B)', keterangan: 'Sigap dalam pertolongan pertama pada upacara bendera mingguan.' },
+    ],
+  },
+  {
+    id: 'col-table-attendance',
+    name: 'Tabel Rekap Kehadiran / Presensi',
+    sourceColumn: 'attendance.rapor_table',
+    tagKey: '{{tabel_presensi}}',
+    type: 'table',
+    category: 'Tabel Rapor & Akademik',
+    sampleValue: 'Tabel Rekapitulasi Presensi Semester (Sakit, Izin, Alpa)',
+    defaultWidth: 60,
+    defaultHeight: 16,
+    defaultAlign: 'left',
+    description: 'Rekapitulasi jumlah hari ketidakhadiran siswa selama satu semester',
+    tableColumns: [
+      { key: 'no', label: 'No', widthPercent: 15, align: 'center' },
+      { key: 'keterangan', label: 'Keterangan Ketidakhadiran', widthPercent: 55, align: 'left' },
+      { key: 'jumlah', label: 'Jumlah Hari', widthPercent: 30, align: 'center' },
+    ],
+    sampleRows: [
+      { no: 1, keterangan: 'Sakit (dengan surat dokter)', jumlah: '2 Hari' },
+      { no: 2, keterangan: 'Izin (pemberitahuan orang tua)', jumlah: '1 Hari' },
+      { no: 3, keterangan: 'Tanpa Keterangan (Alpa)', jumlah: '0 Hari' },
+    ],
   },
 ];

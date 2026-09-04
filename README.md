@@ -84,7 +84,7 @@ app/document/
             └── _partials/
                 ├── MasterTemplateEditor.tsx  # Kontainer studio 3-kolom & sinkronisasi data
                 ├── StudioHeader.tsx          # App bar studio: navigasi back sleek, label "Form Template Dokumen", zoom slider/scroll (+ dan - step 1%), pemilih ukuran kertas (A4, F4, Letter, Legal, A3), tombol Putar, & Simpan
-                ├── TagListPanel.tsx          # Panel kiri: edit nama template (atas), blanko card refined, daftar tag aktif di lembar & tombol "+ Tambah Tag"
+                ├── TagListPanel.tsx          # Panel kiri: background polos soft-gray (bg-slate-50) tanpa border pembatas antar-seksi, judul template klik-untuk-edit, upload blanko teks ringkas, divider inset non-edge pemisah header dan daftar tag scrollable, item tag nomor inline, & source data flat
                 ├── CanvasWorkspace.tsx       # Kanvas lembar dokumen bersih dengan bounding box & drag-resize handles
                 └── TagInspectorPanel.tsx     # Inspektor tag: nama tag, pemilih kolom DB (optgroup), slider lebar/tinggi, & kode HEX
 ```
@@ -114,7 +114,34 @@ Fitur **Master Dokumen** dirancang untuk kebutuhan pembuatan dokumen cetak massa
    - Titik tengah kotak disimpan dalam rentang koordinat `0 - 100%` terhadap dimensi halaman dokumen (`translate(-50%, -50%)`).
    - Hal ini memastikan posisi teks injeksi tetap presisi di segala resolusi layar maupun engine render PDF server-side.
 
-### B. Flow Ekspor Dokumen (`DocumentExportDrawer`)
+### B. Sistem Tipe Kolom Sumber Data (`field` vs `table`)
+Tipe elemen dokumen **melekat langsung secara inheren (*attached*) pada kolom database (`sourceColumn`)** yang dipilih, bukan berupa sakelar manual yang terpisah:
+1. **Tipe `field` (Teks Tunggal)**:
+   - Melekat pada kolom variabel baris tunggal seperti Nama Siswa (`students.nama`), NISN, Kelas, Jurusan, Nomor Surat, Tanggal, dll.
+   - Otomatis menampilkan kontrol teks presisi (perataan horizontal/vertikal, bounding box teks, warna HEX, dan opacity).
+2. **Tipe `table` (Tabular Dinamis / Rapor Nilai Siswa)**:
+   - Melekat pada kolom berulang (*tabular/iterable*), terutama **Tabel Nilai Rapor Siswa** (`grades.rapor_nilai_table`), Prestasi/Ekstrakurikuler, dan Presensi.
+   - Otomatis memicu tampilan kontrol tabular (tinggi tabel, batas overflow, warna header, ukuran font sel, dan daftar kolom rapor).
+   - Pada dropdown kamus kolom database, setiap optgroup dan pilihan kolom ditandai dengan ikon serta prefiks tegas (`📊 [Tabel]` vs `📝 [Field]`).
+
+### C. Konfigurasi Tinggi Tabel & Pembuatan Halaman Baru Otomatis (*Auto-Page Overflow*)
+1. **Penentuan Tinggi Tabel (`tag.height`)**:
+   - Tinggi tabel dapat ditentukan secara presisi melalui slider (15% hingga 75% tinggi halaman) atau dengan menarik gagang *resize-bottom* langsung pada kanvas.
+   - Sistem secara otomatis menghitung daya tampung baris (*row capacity*) yang pas di dalam area tinggi tersebut.
+2. **Pembuatan Halaman Baru Otomatis (*Auto-Page Creation on Overflow*)**:
+   - Jika jumlah data baris nilai siswa melampaui kapasitas tinggi yang ditentukan (*content over*), sistem **secara otomatis membuat halaman baru (Halaman 2, 3, dst.)**.
+   - Baris yang tidak muat di Halaman 1 akan dialirkan secara mulus ke halaman berikutnya.
+   - **Header Tabel Diulang Otomatis (*Repeated Table Headers*)**: Di halaman lanjutan, header tabel otomatis dicetak ulang di bagian atas tabel agar mematuhi standar format rapor resmi pendidikan.
+   - Lembar dokumen ditampilkan secara bersusun (*stacked sheets*) di kanvas studio dengan indikator status halaman dan tombol navigasi cepat.
+
+### D. Konfigurasi Muncul di Seluruh Halaman (`showOnAllPages`)
+Fitur ini mengatasi kebutuhan elemen dokumen yang harus selalu tercetak di setiap lembar:
+1. **Kop Surat / Header**: Kepala surat resmi sekolah yang harus muncul di halaman pertama maupun halaman lanjutan.
+2. **Watermark / Cap Air**: Teks instansi transparan (misal *"RAHASIA"*, *"SALINAN RESMI"*, *"SMK TI NUSANTARA"*) dengan slider *opacity* (5% - 100%) yang otomatis tercetak di semua halaman.
+3. **Footer & Titimangsa**: Catatan kaki, nomor halaman, atau pengesahan dokumen yang harus hadir konsisten di setiap lembar.
+4. **Perilaku Seleksi & Sinkronisasi**: Mengedit atau memindahkan tag dengan `showOnAllPages: true` di salah satu halaman akan otomatis menyinkronkan posisinya di seluruh halaman secara global.
+
+### E. Flow Ekspor Dokumen (`DocumentExportDrawer`)
 ```text
 [Katalog Master Dokumen] 
        │ (Klik tombol "Preview/Gunakan")
@@ -122,7 +149,9 @@ Fitur **Master Dokumen** dirancang untuk kebutuhan pembuatan dokumen cetak massa
 [DocumentExportDrawer] 
        ├─ Step 1: Filter Data Sumber (Pilih Tingkat/Kelas, Jurusan, Pencarian Nama/NISN)
        ├─ Step 2: Seleksi Entitas (Pilih siswa individual atau Select-All)
-       ├─ Step 3: Live Injected Preview (Data siswa terpilih disubstitusikan ke lembar blanko)
+       ├─ Step 3: Live Injected Preview (Multi-Halaman & Injeksi Tabel Nilai Riil Siswa)
+       │    ├─ Halaman 1: Identitas Siswa + Tabel Nilai Baris 1-N + Elemen Berulang
+       │    └─ Halaman 2: Lanjutan Tabel Nilai Baris N+1-Total + Header Tabel Berulang + Elemen Berulang
        └─ Step 4: Generate & Download (Output Single Merged PDF atau ZIP File)
 ```
 

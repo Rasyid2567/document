@@ -30,17 +30,39 @@ export interface FileItem {
   url?: string;
 }
 
+export type TagColumnType = 'field' | 'table';
+
+export interface TableColumnDef {
+  key: string;
+  label: string;
+  widthPercent?: number;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface TableTagConfig {
+  columns: TableColumnDef[];
+  maxHeightPercent?: number; // % of page height (e.g. 35 - 70%)
+  headerBg?: string;
+  borderColor?: string;
+  fontSize?: number;
+  rowHeight?: number; // approx row height in px
+  sampleRows?: Record<string, any>[];
+}
+
 export interface MarkingTag {
   id: string;
   name?: string; // Human label, e.g. 'Nama Lengkap Siswa'
-  sourceColumn?: string; // Database column, e.g. 'students.nama'
+  sourceColumn?: string; // Database column, e.g. 'students.nama' or 'grades.rapor_nilai_table'
   tagKey: string; // Token placeholder, e.g. '{{nama}}'
   label?: string; // Backwards compatibility fallback
+  type?: TagColumnType; // 'field' (default) or 'table'
+  showOnAllPages?: boolean; // Repeat on every page (Header, Footer, Watermark)
+  pageNumber?: number; // Page target if not repeating (1-indexed, default 1)
   sampleValue: string;
   x: number; // percentage 0 - 100
   y: number; // percentage 0 - 100
   width?: number; // percentage 5 - 100
-  height?: number; // percentage 2 - 50
+  height?: number; // percentage 2 - 80
   fontSize: number; // pt
   fontFamily: 'Helvetica' | 'Times-Roman' | 'Courier';
   textAlign: 'left' | 'center' | 'right';
@@ -48,13 +70,15 @@ export interface MarkingTag {
   fontWeight: 'normal' | 'bold';
   fontStyle: 'normal' | 'italic';
   color: string;
+  opacity?: number; // 0.0 - 1.0 (ideal for watermarks)
+  tableConfig?: TableTagConfig;
 }
 
 export interface MasterDocumentTemplate {
   id: string;
   title: string;
   description: string;
-  category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa';
+  category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa' | 'Rapor';
   paperSize: 'A4' | 'F4' | 'Letter' | 'Legal' | 'A3';
   orientation: 'landscape' | 'portrait';
   blankPdfUrl?: string;
@@ -65,6 +89,15 @@ export interface MasterDocumentTemplate {
   updatedAt: string;
   usageCount: number;
   author: string;
+}
+
+export interface StudentGradeItem {
+  no: number;
+  mapel: string;
+  kkm?: number;
+  nilai: number;
+  predikat: string;
+  capaian: string;
 }
 
 export interface StudentDataSource {
@@ -78,6 +111,8 @@ export interface StudentDataSource {
   tanggal: string;
   tempatLahir: string;
   tanggalLahir: string;
+  gradesTable?: StudentGradeItem[];
+  attendance?: { sakit: number; izin: number; alpa: number };
 }
 
 export interface ExportFilterParams {

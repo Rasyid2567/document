@@ -159,6 +159,46 @@ export default function MasterTemplateEditor() {
     setIsDirty(true);
   };
 
+  // Add a brand new table tag to canvas
+  const handleAddNewTableTag = () => {
+    const tableCol =
+      AVAILABLE_DB_TAG_COLUMNS.find((c) => c.type === 'table') ||
+      AVAILABLE_DB_TAG_COLUMNS[0];
+
+    const newTableTag: MarkingTag = {
+      id: `tag-table-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      name: tableCol.name,
+      sourceColumn: tableCol.sourceColumn,
+      tagKey: tableCol.tagKey,
+      label: tableCol.name,
+      type: 'table',
+      showOnAllPages: false,
+      sampleValue: tableCol.sampleValue,
+      x: 50,
+      y: 52,
+      width: tableCol.defaultWidth || 94,
+      height: tableCol.defaultHeight || 40,
+      fontSize: 9,
+      fontFamily: 'Helvetica',
+      textAlign: 'left',
+      verticalAlign: 'top',
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      color: '#0f172a',
+      tableConfig: {
+        columns: tableCol.tableColumns || [],
+        maxHeightPercent: tableCol.defaultHeight || 40,
+        headerBg: '#f1f5f9',
+        fontSize: 9,
+        sampleRows: tableCol.sampleRows,
+      },
+    };
+
+    setMarkings((prev) => [...prev, newTableTag]);
+    setSelectedTagId(newTableTag.id);
+    setIsDirty(true);
+  };
+
   // Remove tag
   const handleRemoveTag = (tagId: string) => {
     setMarkings((prev) => prev.filter((m) => m.id !== tagId));

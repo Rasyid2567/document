@@ -2,18 +2,14 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import {
-  ArrowsOutCardinalIcon,
   ArrowsHorizontalIcon,
   ArrowsVerticalIcon,
-  DotsSixVerticalIcon,
   UploadSimpleIcon,
-  FilePdfIcon,
-  FileImageIcon,
-  FileTextIcon,
 } from '@phosphor-icons/react';
 import { cn } from '@/externals/utils/fe';
 import { MarkingTag, MasterDocumentTemplate } from '../../../_components/types';
 import { BlankoFileInfo } from './TagListPanel';
+import { defaultStudentGrades } from '../../../_components/documentMockData';
 
 interface CanvasWorkspaceProps {
   paperSize: MasterDocumentTemplate['paperSize'];
@@ -49,7 +45,6 @@ export default function CanvasWorkspace({
   onRemoveBlanko,
 }: CanvasWorkspaceProps) {
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
   const canvasFileInputRef = useRef<HTMLInputElement>(null);
 
   const [dragMode, setDragMode] = useState<DragMode>(null);
@@ -58,10 +53,8 @@ export default function CanvasWorkspace({
   const [initialTagState, setInitialTagState] = useState<MarkingTag | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
-  // Helper to calculate fit-to-screen zoom based on current workspace container size
-  const calculateFitZoom = useCallback(() => {
-    if (!workspaceRef.current) return 75;
-
+  // Exact pixel dimensions per paper size and orientation
+  const getDocDimensions = useCallback(() => {
     let docW = 780;
     let docH = 551;
     if (orientation === 'landscape') {
@@ -74,6 +67,9 @@ export default function CanvasWorkspace({
       } else if (paperSize === 'Legal') {
         docW = 890;
         docH = 551;
+      } else if (paperSize === 'A3') {
+        docW = 1050;
+        docH = 740;
       } else {
         docW = 780;
         docH = 551;
@@ -88,16 +84,26 @@ export default function CanvasWorkspace({
       } else if (paperSize === 'Legal') {
         docW = 551;
         docH = 890;
+      } else if (paperSize === 'A3') {
+        docW = 740;
+        docH = 1050;
       } else {
         docW = 551;
         docH = 780;
       }
     }
+    return { docW, docH };
+  }, [paperSize, orientation]);
+
+  const { docW, docH } = getDocDimensions();
+
+  // Helper to calculate fit-to-screen zoom based on current workspace container size
+  const calculateFitZoom = useCallback(() => {
+    if (!workspaceRef.current) return 75;
 
     const clientW = workspaceRef.current.clientWidth || 640;
     const clientH = workspaceRef.current.clientHeight || 580;
 
-    // Adequate padding around the paper sheet
     const paddingX = 48;
     const paddingY = 48;
     const availW = Math.max(200, clientW - paddingX);
@@ -107,7 +113,7 @@ export default function CanvasWorkspace({
     const scaleY = availH / docH;
     const fitScale = Math.min(scaleX, scaleY);
     return Math.min(100, Math.max(40, Math.round(fitScale * 100)));
-  }, [paperSize, orientation]);
+  }, [docW, docH]);
 
   // Automatically calculate fit zoom on mount and when orientation/paperSize/fitTrigger changes
   useEffect(() => {
@@ -149,12 +155,11 @@ export default function CanvasWorkspace({
   // Dragging interaction (Move / Resize)
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
-      if (!dragMode || !activeTagId || !dragStartPos || !initialTagState || !canvasRef.current) return;
+      if (!dragMode || !activeTagId || !dragStartPos || !initialTagState) return;
 
-      const rect = canvasRef.current.getBoundingClientRect();
       const currentScale = zoom / 100;
-      const unscaledWidth = rect.width / currentScale;
-      const unscaledHeight = rect.height / currentScale;
+      const unscaledWidth = docW;
+      const unscaledHeight = docH;
 
       const deltaPixelX = (e.clientX - dragStartPos.clientX) / currentScale;
       const deltaPixelY = (e.clientY - dragStartPos.clientY) / currentScale;
@@ -173,24 +178,24 @@ export default function CanvasWorkspace({
       } else if (dragMode === 'resize-right') {
         const initW = initialTagState.width || 40;
         let newWidth = Math.round(initW + deltaPercentX * 2);
-        newWidth = Math.max(10, Math.min(95, newWidth));
+        newWidth = Math.max(10, Math.min(98, newWidth));
         onUpdateTag(activeTagId, { width: newWidth });
       } else if (dragMode === 'resize-bottom') {
         const initH = initialTagState.height || 6;
         let newHeight = Math.round(initH + deltaPercentY * 2);
-        newHeight = Math.max(3, Math.min(30, newHeight));
+        newHeight = Math.max(3, Math.min(75, newHeight));
         onUpdateTag(activeTagId, { height: newHeight });
       } else if (dragMode === 'resize-corner') {
         const initW = initialTagState.width || 40;
         const initH = initialTagState.height || 6;
         let newWidth = Math.round(initW + deltaPercentX * 2);
         let newHeight = Math.round(initH + deltaPercentY * 2);
-        newWidth = Math.max(10, Math.min(95, newWidth));
-        newHeight = Math.max(3, Math.min(30, newHeight));
+        newWidth = Math.max(10, Math.min(98, newWidth));
+        newHeight = Math.max(3, Math.min(75, newHeight));
         onUpdateTag(activeTagId, { width: newWidth, height: newHeight });
       }
     },
-    [dragMode, activeTagId, dragStartPos, initialTagState, onUpdateTag, zoom]
+    [dragMode, activeTagId, dragStartPos, initialTagState, onUpdateTag, zoom, docW, docH]
   );
 
   const handleMouseUp = useCallback(() => {
@@ -339,32 +344,16 @@ export default function CanvasWorkspace({
         }}
         className="relative"
       >
-        {/* PDF Paper Sheet Simulation */}
+        {/* SINGLE CLEAN PDF PAPER SHEET SIMULATION */}
         <div
-          ref={canvasRef}
-          className={cn(
-            'relative bg-white shadow-2xl rounded-sm border border-slate-300 overflow-hidden flex flex-col justify-between select-none transition-all duration-200',
-            orientation === 'landscape'
-              ? paperSize === 'F4'
-                ? 'w-[840px] h-[551px]'
-                : paperSize === 'Letter'
-                ? 'w-[713px] h-[551px]'
-                : paperSize === 'Legal'
-                ? 'w-[890px] h-[551px]'
-                : 'w-[780px] h-[551px]'
-              : paperSize === 'F4'
-              ? 'w-[551px] h-[840px]'
-              : paperSize === 'Letter'
-              ? 'w-[551px] h-[713px]'
-              : paperSize === 'Legal'
-              ? 'w-[551px] h-[890px]'
-              : 'w-[551px] h-[780px]'
-          )}
           style={{
+            width: `${docW}px`,
+            height: `${docH}px`,
             backgroundImage:
               'radial-gradient(circle, #f1f5f9 1px, transparent 1px), linear-gradient(to right, #fafafa, #ffffff, #fafafa)',
             backgroundSize: '16px 16px',
           }}
+          className="relative bg-white shadow-2xl rounded-sm border border-slate-300 overflow-hidden flex flex-col justify-between select-none transition-all duration-200"
         >
           {/* BACKGROUND BLANKO RENDERING */}
           {blankFile ? (
@@ -402,7 +391,7 @@ export default function CanvasWorkspace({
                 Latar Belakang Blanko Belum Terpasang
               </h4>
               <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                Klik atau seret file PDF / Gambar sertifikat resmi Anda ke sini untuk dijadikan latar belakang dokumen.
+                Klik atau seret file PDF / Gambar sertifikat atau rapor resmi Anda ke sini untuk dijadikan latar belakang.
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <span className="btn !h-7.5 h-7.5 text-xs px-3 shadow-2xs font-semibold">
@@ -413,34 +402,16 @@ export default function CanvasWorkspace({
                 Format: PDF, PNG, JPG, WEBP, SVG
               </span>
             </div>
-          ) : (
-            /* CLEAN FLOATING PILL WHEN TAGS EXIST: PREVENT OVERLAPPING WITH TAGS */
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                canvasFileInputRef.current?.click();
-              }}
-              className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200/90 shadow-sm flex items-center gap-2 cursor-pointer hover:bg-white hover:border-primary/50 hover:shadow-md transition-all group"
-            >
-              <UploadSimpleIcon size={13} weight="bold" className="text-primary group-hover:scale-110 transition-transform" />
-              <span className="text-[11px] font-medium text-slate-600 group-hover:text-slate-900">
-                Latar belakang blanko belum terpasang
-              </span>
-              <span className="text-[10px] font-bold text-primary underline ml-0.5">
-                Upload Blanko
-              </span>
-            </div>
-          )}
+          ) : null}
 
-          {/* Interactive Marking Tags with Width & Height Bounding Boxes */}
+          {/* Interactive Marking Tags */}
           {markings.map((tag) => {
             const isSelected = selectedTagId === tag.id;
-            const displayText = showSamplePreview ? tag.sampleValue : tag.tagKey;
+            const isTable = tag.type === 'table';
 
             const boxWidth = tag.width ? `${tag.width}%` : 'auto';
             const boxHeight = tag.height ? `${tag.height}%` : 'auto';
 
-            // Alignment inside the bounding box
             const justifyClass =
               tag.textAlign === 'center'
                 ? 'justify-center'
@@ -454,6 +425,8 @@ export default function CanvasWorkspace({
                 : tag.verticalAlign === 'bottom'
                 ? 'items-end'
                 : 'items-center';
+
+            const allTableRows = tag.tableConfig?.sampleRows || defaultStudentGrades;
 
             return (
               <div
@@ -483,54 +456,111 @@ export default function CanvasWorkspace({
                   )}
                 />
 
-                {/* Tag Content Rendered Inside Bounding Box */}
-                <div
-                  className={cn(
-                    'w-full h-full p-1 flex overflow-hidden',
-                    justifyClass,
-                    alignClass
-                  )}
-                >
-                  <span
-                    style={{
-                      fontSize: `${tag.fontSize}px`,
-                      fontFamily: tag.fontFamily,
-                      fontWeight: tag.fontWeight,
-                      fontStyle: tag.fontStyle,
-                      color: tag.color,
-                      textAlign: tag.textAlign,
-                    }}
-                    className="leading-tight select-none max-w-full truncate"
-                  >
-                    {displayText}
-                  </span>
-                </div>
+                {/* Tag Content */}
+                {isTable ? (
+                  /* TABULAR RENDERING FOR TABLE TAGS */
+                  <div className="w-full h-full bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden select-none">
+                    {/* Table Column Headers */}
+                    <div
+                      style={{ backgroundColor: tag.tableConfig?.headerBg || '#f1f5f9' }}
+                      className="flex items-center border-b border-slate-300 font-bold text-slate-800 text-[10px] shrink-0 py-1"
+                    >
+                      {(
+                        tag.tableConfig?.columns || [
+                          { key: 'no', label: 'No', widthPercent: 6, align: 'center' },
+                          { key: 'mapel', label: 'Mata Pelajaran', widthPercent: 32, align: 'left' },
+                          { key: 'nilai', label: 'Nilai Akhir', widthPercent: 12, align: 'center' },
+                          { key: 'predikat', label: 'Predikat', widthPercent: 12, align: 'center' },
+                          { key: 'deskripsi', label: 'Capaian Kompetensi', widthPercent: 38, align: 'left' },
+                        ]
+                      ).map((col, cIdx) => (
+                        <div
+                          key={cIdx}
+                          style={{
+                            width: `${col.widthPercent || 20}%`,
+                            textAlign: col.align || 'left',
+                          }}
+                          className="px-1.5 truncate"
+                        >
+                          {col.label}
+                        </div>
+                      ))}
+                    </div>
 
-                {/* Floating Info Pill above tag when selected */}
-                {isSelected && (
-                  <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[9px] font-mono px-2.5 py-0.5 rounded shadow-md flex items-center gap-1.5 whitespace-nowrap pointer-events-none z-40 border border-slate-700">
-                    <ArrowsOutCardinalIcon size={11} className="text-primary" />
-                    <span className="font-bold text-amber-300">
-                      {tag.name || tag.label || tag.tagKey}
-                    </span>
-                    <span className="text-slate-300">
-                      X:{tag.x}% Y:{tag.y}%
-                    </span>
-                    {tag.width && (
-                      <span className="text-sky-300">
-                        • L:{tag.width}% {tag.height ? `T:${tag.height}%` : ''}
+                    {/* Table Body Rows */}
+                    <div
+                      style={{ fontSize: `${tag.fontSize || 9}px` }}
+                      className="flex-1 divide-y divide-slate-100 overflow-hidden text-slate-700"
+                    >
+                      {allTableRows.slice(0, 10).map((row, rIdx) => (
+                        <div
+                          key={rIdx}
+                          className="flex items-center py-1 hover:bg-slate-50 transition-colors"
+                        >
+                          {(
+                            tag.tableConfig?.columns || [
+                              { key: 'no', widthPercent: 6, align: 'center' },
+                              { key: 'mapel', widthPercent: 32, align: 'left' },
+                              { key: 'nilai', widthPercent: 12, align: 'center' },
+                              { key: 'predikat', widthPercent: 12, align: 'center' },
+                              { key: 'deskripsi', widthPercent: 38, align: 'left' },
+                            ]
+                          ).map((col, cIdx) => (
+                            <div
+                              key={cIdx}
+                              style={{
+                                width: `${col.widthPercent || 20}%`,
+                                textAlign: col.align || 'left',
+                              }}
+                              className="px-1.5 truncate"
+                            >
+                              {row[col.key] !== undefined ? String(row[col.key]) : '-'}
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Simple Table Footer */}
+                    <div className="px-2 py-0.5 bg-slate-50 border-t border-slate-200 text-[8px] text-slate-500 flex items-center justify-between">
+                      <span>
+                        Menampilkan data nilai ({allTableRows.length} mata pelajaran)
                       </span>
+                    </div>
+                  </div>
+                ) : (
+                  /* REGULAR FIELD TEXT RENDERING */
+                  <div
+                    className={cn(
+                      'w-full h-full p-1 flex overflow-hidden',
+                      justifyClass,
+                      alignClass
                     )}
+                    style={{ opacity: tag.opacity !== undefined ? tag.opacity : 1 }}
+                  >
+                    <span
+                      style={{
+                        fontSize: `${tag.fontSize}px`,
+                        fontFamily: tag.fontFamily,
+                        fontWeight: tag.fontWeight,
+                        fontStyle: tag.fontStyle,
+                        color: tag.color,
+                        textAlign: tag.textAlign,
+                      }}
+                      className="leading-tight select-none max-w-full whitespace-pre-line truncate"
+                    >
+                      {showSamplePreview ? tag.sampleValue : tag.tagKey}
+                    </span>
                   </div>
                 )}
 
-                {/* RESIZE HANDLES (Visible when selected) */}
+                {/* RESIZE HANDLES (Visible when selected, NO floating info pill) */}
                 {isSelected && (
                   <>
                     {/* Right Handle: Width Resize */}
                     <div
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-right', e)}
-                      title="Tarik untuk mengatur lebar perataan teks"
+                      title="Tarik untuk mengatur lebar"
                       className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-6 bg-white border-2 border-primary rounded-xs cursor-ew-resize flex items-center justify-center shadow-xs hover:scale-110 transition-transform z-40"
                     >
                       <ArrowsHorizontalIcon size={10} className="text-primary" />
@@ -539,7 +569,7 @@ export default function CanvasWorkspace({
                     {/* Bottom Handle: Height Resize */}
                     <div
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-bottom', e)}
-                      title="Tarik untuk mengatur tinggi area penempatan teks"
+                      title="Tarik untuk mengatur tinggi"
                       className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-6 h-3.5 bg-white border-2 border-primary rounded-xs cursor-ns-resize flex items-center justify-center shadow-xs hover:scale-110 transition-transform z-40"
                     >
                       <ArrowsVerticalIcon size={10} className="text-primary" />
@@ -548,7 +578,7 @@ export default function CanvasWorkspace({
                     {/* Bottom-Right Corner Handle: Both Width & Height */}
                     <div
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-corner', e)}
-                      title="Tarik untuk mengubah lebar & tinggi sekaligus"
+                      title="Tarik untuk mengubah ukuran"
                       className="absolute right-0 bottom-0 translate-x-1/2 translate-y-1/2 w-4 h-4 bg-primary border-2 border-white rounded-xs cursor-nwse-resize shadow-md hover:scale-125 transition-transform z-50"
                     />
                   </>
