@@ -157,7 +157,7 @@ export default function MasterTemplateGrid({
         </div>
         <h4 className="text-sm font-bold text-slate-700">Belum Ada Master Dokumen</h4>
         <p className="text-xs text-slate-400 max-w-sm mt-1 mb-4">
-          Buat template master dokumen dengan mengunggah PDF blanko dan mengatur posisi tag dinamis.
+          Buat template master dokumen dengan atau tanpa blanko dan atur posisi tag dinamis.
         </p>
         <button
           onClick={onCreateNewClick}

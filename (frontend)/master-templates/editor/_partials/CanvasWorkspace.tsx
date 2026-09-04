@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import {
   ArrowsHorizontalIcon,
   ArrowsVerticalIcon,
@@ -11,9 +11,12 @@ import { MarkingTag, MasterDocumentTemplate } from '../../../_components/types';
 import { BlankoFileInfo } from './TagListPanel';
 import { defaultStudentGrades } from '../../../_components/documentMockData';
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 interface CanvasWorkspaceProps {
   paperSize: MasterDocumentTemplate['paperSize'];
   orientation: 'landscape' | 'portrait';
+  rotation?: number;
   markings: MarkingTag[];
   selectedTagId: string | null;
   onSelectTag: (id: string | null) => void;
@@ -32,6 +35,7 @@ type DragMode = 'move' | 'resize-right' | 'resize-bottom' | 'resize-corner' | nu
 export default function CanvasWorkspace({
   paperSize,
   orientation,
+  rotation = 0,
   markings,
   selectedTagId,
   onSelectTag,
@@ -45,13 +49,29 @@ export default function CanvasWorkspace({
   onRemoveBlanko,
 }: CanvasWorkspaceProps) {
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const contentBoxRef = useRef<HTMLDivElement>(null);
   const canvasFileInputRef = useRef<HTMLInputElement>(null);
+
+  const lastBoxRectRef = useRef<DOMRect | null>(null);
+  const prevZoomRef = useRef(zoom);
+  const pendingFocalPointRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  const lastMousePosRef = useRef<{ clientX: number; clientY: number; inside: boolean }>({
+    clientX: 0,
+    clientY: 0,
+    inside: false,
+  });
+  const isFitTriggeredRef = useRef(false);
 
   const [dragMode, setDragMode] = useState<DragMode>(null);
   const [activeTagId, setActiveTagId] = useState<string | null>(null);
   const [dragStartPos, setDragStartPos] = useState<{ clientX: number; clientY: number } | null>(null);
   const [initialTagState, setInitialTagState] = useState<MarkingTag | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const hasDraggedRef = useRef(false);
+
+  // Dynamic upside-down rotation angle (180deg when upside down)
+  const isUpsideDown = rotation === 180 || rotation === 270;
+  const cssRotation = isUpsideDown ? 180 : 0;
 
   // Exact pixel dimensions per paper size and orientation
   const getDocDimensions = useCallback(() => {
@@ -96,6 +116,7 @@ export default function CanvasWorkspace({
   }, [paperSize, orientation]);
 
   const { docW, docH } = getDocDimensions();
+  const prevDocDimRef = useRef({ docW, docH });
 
   // Helper to calculate fit-to-screen zoom based on current workspace container size
   const calculateFitZoom = useCallback(() => {
@@ -115,8 +136,9 @@ export default function CanvasWorkspace({
     return Math.min(100, Math.max(40, Math.round(fitScale * 100)));
   }, [docW, docH]);
 
-  // Automatically calculate fit zoom on mount and when orientation/paperSize/fitTrigger changes
+  // Automatically calculate fit zoom on mount and when orientation/rotation/paperSize/fitTrigger changes
   useEffect(() => {
+    isFitTriggeredRef.current = true;
     if (onZoomChange) {
       const timer = setTimeout(() => {
         const fit = calculateFitZoom();
@@ -124,7 +146,7 @@ export default function CanvasWorkspace({
       }, 60);
       return () => clearTimeout(timer);
     }
-  }, [orientation, paperSize, fitTrigger, calculateFitZoom, onZoomChange]);
+  }, [orientation, rotation, paperSize, fitTrigger, calculateFitZoom, onZoomChange]);
 
   // Start moving a tag
   const handleStartMove = (tagId: string, e: React.MouseEvent) => {
@@ -133,6 +155,7 @@ export default function CanvasWorkspace({
     const tag = markings.find((m) => m.id === tagId);
     if (!tag) return;
 
+    hasDraggedRef.current = false;
     setActiveTagId(tagId);
     setDragMode('move');
     setDragStartPos({ clientX: e.clientX, clientY: e.clientY });
@@ -146,6 +169,7 @@ export default function CanvasWorkspace({
     const tag = markings.find((m) => m.id === tagId);
     if (!tag) return;
 
+    hasDraggedRef.current = false;
     setActiveTagId(tagId);
     setDragMode(mode);
     setDragStartPos({ clientX: e.clientX, clientY: e.clientY });
@@ -164,8 +188,19 @@ export default function CanvasWorkspace({
       const deltaPixelX = (e.clientX - dragStartPos.clientX) / currentScale;
       const deltaPixelY = (e.clientY - dragStartPos.clientY) / currentScale;
 
-      const deltaPercentX = (deltaPixelX / unscaledWidth) * 100;
-      const deltaPercentY = (deltaPixelY / unscaledHeight) * 100;
+      if (Math.abs(deltaPixelX) > 2 || Math.abs(deltaPixelY) > 2) {
+        hasDraggedRef.current = true;
+      }
+
+      // Convert screen delta to paper's local coordinate system if upside-down
+      const isUpsideDown = rotation === 180 || rotation === 270;
+      const cssRotation = isUpsideDown ? 180 : 0;
+      const rad = (cssRotation * Math.PI) / 180;
+      const localPixelX = deltaPixelX * Math.cos(rad) + deltaPixelY * Math.sin(rad);
+      const localPixelY = -deltaPixelX * Math.sin(rad) + deltaPixelY * Math.cos(rad);
+
+      const deltaPercentX = (localPixelX / unscaledWidth) * 100;
+      const deltaPercentY = (localPixelY / unscaledHeight) * 100;
 
       if (dragMode === 'move') {
         let newX = Math.round(initialTagState.x + deltaPercentX);
@@ -195,7 +230,7 @@ export default function CanvasWorkspace({
         onUpdateTag(activeTagId, { width: newWidth, height: newHeight });
       }
     },
-    [dragMode, activeTagId, dragStartPos, initialTagState, onUpdateTag, zoom, docW, docH]
+    [dragMode, activeTagId, dragStartPos, initialTagState, onUpdateTag, zoom, docW, docH, rotation]
   );
 
   const handleMouseUp = useCallback(() => {
@@ -203,6 +238,9 @@ export default function CanvasWorkspace({
     setActiveTagId(null);
     setDragStartPos(null);
     setInitialTagState(null);
+    setTimeout(() => {
+      hasDraggedRef.current = false;
+    }, 60);
   }, []);
 
   useEffect(() => {
@@ -224,7 +262,17 @@ export default function CanvasWorkspace({
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
-        const delta = -e.deltaY * 0.6;
+        pendingFocalPointRef.current = { clientX: e.clientX, clientY: e.clientY };
+        if (contentBoxRef.current) {
+          lastBoxRectRef.current = contentBoxRef.current.getBoundingClientRect();
+        }
+
+        // Discrete mouse wheel notch vs smooth trackpad gesture
+        const delta =
+          Math.abs(e.deltaY) >= 50
+            ? Math.sign(-e.deltaY) * 10
+            : -e.deltaY * 0.6;
+
         onZoomChange((prev: number) => {
           const next = Math.round(prev + delta);
           return Math.max(40, Math.min(200, next));
@@ -247,6 +295,13 @@ export default function CanvasWorkspace({
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 2 && initialDistance !== null) {
         e.preventDefault();
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        pendingFocalPointRef.current = { clientX: midX, clientY: midY };
+        if (contentBoxRef.current) {
+          lastBoxRectRef.current = contentBoxRef.current.getBoundingClientRect();
+        }
+
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const currentDistance = Math.hypot(dx, dy);
@@ -272,6 +327,99 @@ export default function CanvasWorkspace({
       el.removeEventListener('touchend', handleTouchEnd);
     };
   }, [onZoomChange, zoom]);
+
+  // Keep bounding rect ref synced on scroll and window resize
+  useEffect(() => {
+    const ws = workspaceRef.current;
+    if (!ws) return;
+
+    const updateRect = () => {
+      if (contentBoxRef.current) {
+        lastBoxRectRef.current = contentBoxRef.current.getBoundingClientRect();
+      }
+    };
+
+    ws.addEventListener('scroll', updateRect, { passive: true });
+    window.addEventListener('resize', updateRect);
+    updateRect();
+
+    return () => {
+      ws.removeEventListener('scroll', updateRect);
+      window.removeEventListener('resize', updateRect);
+    };
+  }, []);
+
+  // Synchronous focal zoom anchor effect: Keeps the exact cursor/center position stationary during zoom
+  useIsomorphicLayoutEffect(() => {
+    const ws = workspaceRef.current;
+    const box = contentBoxRef.current;
+    if (!ws || !box) return;
+
+    // Skip if document dimensions changed (e.g. orientation or paperSize change)
+    if (prevDocDimRef.current.docW !== docW || prevDocDimRef.current.docH !== docH) {
+      prevDocDimRef.current = { docW, docH };
+      prevZoomRef.current = zoom;
+      lastBoxRectRef.current = box.getBoundingClientRect();
+      return;
+    }
+
+    // Reset scroll center when fit-to-screen was explicitly triggered
+    if (isFitTriggeredRef.current) {
+      isFitTriggeredRef.current = false;
+      prevZoomRef.current = zoom;
+      ws.scrollLeft = Math.max(0, (ws.scrollWidth - ws.clientWidth) / 2);
+      ws.scrollTop = Math.max(0, (ws.scrollHeight - ws.clientHeight) / 2);
+      lastBoxRectRef.current = box.getBoundingClientRect();
+      return;
+    }
+
+    const prevZoom = prevZoomRef.current;
+    prevZoomRef.current = zoom;
+
+    const prevRect = lastBoxRectRef.current;
+    const newRect = box.getBoundingClientRect();
+    lastBoxRectRef.current = newRect;
+
+    if (!prevRect || prevRect.width === 0 || prevRect.height === 0 || prevZoom === zoom) {
+      return;
+    }
+
+    // Determine focal point in client coordinates
+    let focalX: number;
+    let focalY: number;
+
+    if (pendingFocalPointRef.current) {
+      focalX = pendingFocalPointRef.current.clientX;
+      focalY = pendingFocalPointRef.current.clientY;
+      pendingFocalPointRef.current = null;
+    } else if (lastMousePosRef.current.inside) {
+      focalX = lastMousePosRef.current.clientX;
+      focalY = lastMousePosRef.current.clientY;
+    } else {
+      // Default to visible viewport center of the workspace
+      const wsRect = ws.getBoundingClientRect();
+      focalX = wsRect.left + wsRect.width / 2;
+      focalY = wsRect.top + wsRect.height / 2;
+    }
+
+    // Relative ratio inside the paper before zoom
+    const ratioX = (focalX - prevRect.left) / prevRect.width;
+    const ratioY = (focalY - prevRect.top) / prevRect.height;
+
+    // After DOM scale, determine where that same point landed on screen
+    const targetX = newRect.left + ratioX * newRect.width;
+    const targetY = newRect.top + ratioY * newRect.height;
+
+    // Compute drift and adjust scroll offsets so the point remains precisely under cursor/center
+    const diffX = targetX - focalX;
+    const diffY = targetY - focalY;
+
+    if (Number.isFinite(diffX) && Number.isFinite(diffY)) {
+      ws.scrollLeft += diffX;
+      ws.scrollTop += diffY;
+      lastBoxRectRef.current = box.getBoundingClientRect();
+    }
+  }, [zoom, docW, docH]);
 
   // Handle file drop onto canvas
   const handleCanvasDragOver = (e: React.DragEvent) => {
@@ -303,11 +451,27 @@ export default function CanvasWorkspace({
   return (
     <div
       ref={workspaceRef}
-      onClick={() => onSelectTag(null)}
+      onClick={() => {
+        if (hasDraggedRef.current) return;
+        onSelectTag(null);
+      }}
+      onMouseMove={(e) => {
+        lastMousePosRef.current = {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          inside: true,
+        };
+      }}
+      onMouseLeave={() => {
+        lastMousePosRef.current.inside = false;
+      }}
       onDragOver={handleCanvasDragOver}
       onDragLeave={handleCanvasDragLeave}
       onDrop={handleCanvasDrop}
-      className="flex-1 bg-slate-900 flex items-center justify-center p-6 sm:p-10 overflow-auto relative select-none"
+      className={cn(
+        'flex-1 bg-slate-900 overflow-auto relative',
+        dragMode && 'select-none'
+      )}
       style={{
         backgroundImage:
           'radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to right, #0f172a, #1e293b, #0f172a)',
@@ -335,27 +499,37 @@ export default function CanvasWorkspace({
         </div>
       )}
 
-      {/* Zoom Container */}
-      <div
-        style={{
-          transform: `scale(${zoom / 100})`,
-          transformOrigin: 'center center',
-          transition: dragMode ? 'none' : 'transform 0.15s ease-out',
-        }}
-        className="relative"
-      >
-        {/* SINGLE CLEAN PDF PAPER SHEET SIMULATION */}
+      {/* Scrollable Viewport Wrapper: Ensures full scroll reach when zoomed in */}
+      <div className="min-w-full min-h-full w-max h-max flex items-center justify-center p-8 sm:p-12">
+        {/* Scaled Bounds Box: Reports exact physical layout dimensions to browser scrollbars */}
         <div
+          ref={contentBoxRef}
           style={{
-            width: `${docW}px`,
-            height: `${docH}px`,
-            backgroundImage:
-              'radial-gradient(circle, #f1f5f9 1px, transparent 1px), linear-gradient(to right, #fafafa, #ffffff, #fafafa)',
-            backgroundSize: '16px 16px',
+            width: `${Math.round(docW * (zoom / 100))}px`,
+            height: `${Math.round(docH * (zoom / 100))}px`,
           }}
-          className="relative bg-white shadow-2xl rounded-sm border border-slate-300 overflow-hidden flex flex-col justify-between select-none transition-all duration-200"
+          className="relative shrink-0 flex items-center justify-center"
         >
-          {/* BACKGROUND BLANKO RENDERING */}
+          {/* Zoom Container with Dynamic Inversion */}
+          <div
+            style={{
+              width: `${docW}px`,
+              height: `${docH}px`,
+              transform: `scale(${zoom / 100}) rotate(${cssRotation}deg)`,
+              transformOrigin: 'center center',
+              transition: 'none',
+            }}
+            className="shrink-0 relative"
+          >
+            {/* SINGLE CLEAN PDF PAPER SHEET SIMULATION */}
+            <div
+              style={{
+                width: `${docW}px`,
+                height: `${docH}px`,
+              }}
+              className="relative bg-white shadow-2xl rounded-sm border border-slate-300 overflow-hidden flex flex-col justify-between"
+            >
+          {/* BACKGROUND BLANKO RENDERING (IF PRESENT) */}
           {blankFile ? (
             <>
               {blankFile.type === 'image' ? (
@@ -375,33 +549,6 @@ export default function CanvasWorkspace({
                 />
               )}
             </>
-          ) : markings.length === 0 ? (
-            /* EMPTY STATE: INVITING BLANKO UPLOAD DROPZONE WHEN NO TAGS */
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                canvasFileInputRef.current?.click();
-              }}
-              className="absolute inset-8 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary/60 bg-slate-50/50 hover:bg-primary/5 transition-all flex flex-col items-center justify-center p-6 text-center cursor-pointer z-0 group"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-white text-primary flex items-center justify-center shadow-md border border-slate-200 group-hover:scale-105 transition-transform mb-3">
-                <UploadSimpleIcon size={28} weight="bold" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-800">
-                Latar Belakang Blanko Belum Terpasang
-              </h4>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                Klik atau seret file PDF / Gambar sertifikat atau rapor resmi Anda ke sini untuk dijadikan latar belakang.
-              </p>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="btn !h-7.5 h-7.5 text-xs px-3 shadow-2xs font-semibold">
-                  Pilih Berkas Blanko (PDF / Gambar)
-                </span>
-              </div>
-              <span className="text-[10px] text-slate-400 mt-2 font-mono">
-                Format: PDF, PNG, JPG, WEBP, SVG
-              </span>
-            </div>
           ) : null}
 
           {/* Interactive Marking Tags */}
@@ -431,6 +578,10 @@ export default function CanvasWorkspace({
             return (
               <div
                 key={tag.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectTag(tag.id);
+                }}
                 onMouseDown={(e) => handleStartMove(tag.id, e)}
                 style={{
                   left: `${tag.x}%`,
@@ -440,7 +591,8 @@ export default function CanvasWorkspace({
                   transform: 'translate(-50%, -50%)',
                 }}
                 className={cn(
-                  'absolute cursor-move select-none transition-shadow z-20 group',
+                  'absolute cursor-move transition-shadow z-20 group',
+                  dragMode && 'select-none',
                   isSelected
                     ? 'ring-2 ring-primary ring-offset-1 ring-offset-white/80 bg-primary/10 shadow-lg rounded-xs'
                     : 'hover:ring-1 hover:ring-slate-400/80 rounded-xs'
@@ -459,7 +611,7 @@ export default function CanvasWorkspace({
                 {/* Tag Content */}
                 {isTable ? (
                   /* TABULAR RENDERING FOR TABLE TAGS */
-                  <div className="w-full h-full bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden select-none">
+                  <div className="w-full h-full bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden">
                     {/* Table Column Headers */}
                     <div
                       style={{ backgroundColor: tag.tableConfig?.headerBg || '#f1f5f9' }}
@@ -547,7 +699,7 @@ export default function CanvasWorkspace({
                         color: tag.color,
                         textAlign: tag.textAlign,
                       }}
-                      className="leading-tight select-none max-w-full whitespace-pre-line truncate"
+                      className="leading-tight max-w-full whitespace-pre-line truncate"
                     >
                       {showSamplePreview ? tag.sampleValue : tag.tagKey}
                     </span>
@@ -559,6 +711,7 @@ export default function CanvasWorkspace({
                   <>
                     {/* Right Handle: Width Resize */}
                     <div
+                      onClick={(e) => e.stopPropagation()}
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-right', e)}
                       title="Tarik untuk mengatur lebar"
                       className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-6 bg-white border-2 border-primary rounded-xs cursor-ew-resize flex items-center justify-center shadow-xs hover:scale-110 transition-transform z-40"
@@ -568,6 +721,7 @@ export default function CanvasWorkspace({
 
                     {/* Bottom Handle: Height Resize */}
                     <div
+                      onClick={(e) => e.stopPropagation()}
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-bottom', e)}
                       title="Tarik untuk mengatur tinggi"
                       className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-6 h-3.5 bg-white border-2 border-primary rounded-xs cursor-ns-resize flex items-center justify-center shadow-xs hover:scale-110 transition-transform z-40"
@@ -577,6 +731,7 @@ export default function CanvasWorkspace({
 
                     {/* Bottom-Right Corner Handle: Both Width & Height */}
                     <div
+                      onClick={(e) => e.stopPropagation()}
                       onMouseDown={(e) => handleStartResize(tag.id, 'resize-corner', e)}
                       title="Tarik untuk mengubah ukuran"
                       className="absolute right-0 bottom-0 translate-x-1/2 translate-y-1/2 w-4 h-4 bg-primary border-2 border-white rounded-xs cursor-nwse-resize shadow-md hover:scale-125 transition-transform z-50"
@@ -589,5 +744,7 @@ export default function CanvasWorkspace({
         </div>
       </div>
     </div>
+  </div>
+</div>
   );
 }

@@ -81,6 +81,7 @@ export interface MasterDocumentTemplate {
   category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa' | 'Rapor';
   paperSize: 'A4' | 'F4' | 'Letter' | 'Legal' | 'A3';
   orientation: 'landscape' | 'portrait';
+  rotation?: number; // 0 | 90 | 180 | 270
   blankPdfUrl?: string;
   blankFileType?: 'pdf' | 'image';
   blankFileName?: string;

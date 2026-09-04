@@ -83,7 +83,7 @@ app/document/
             ├── page.tsx                      # Route entry point /document/master-templates/editor
             └── _partials/
                 ├── MasterTemplateEditor.tsx  # Kontainer studio 3-kolom & sinkronisasi data
-                ├── StudioHeader.tsx          # App bar studio: navigasi back sleek, label "Form Template Dokumen", zoom slider/scroll (+ dan - step 1%), pemilih ukuran kertas (A4, F4, Letter, Legal, A3), tombol Putar, & Simpan
+                ├── StudioHeader.tsx          # App bar studio: navigasi back sleek, label "Form Template Dokumen", zoom slider/scroll flat tanpa background card, pemilih ukuran kertas (A4, F4, Letter, Legal, A3), tombol Putar 90° (0°, 90°, 180°, 270°), & tombol Simpan .btn-flat warna primary dengan rounded seragam
                 ├── TagListPanel.tsx          # Panel kiri: background polos soft-gray (bg-slate-50) tanpa border pembatas antar-seksi, judul template klik-untuk-edit, upload blanko teks ringkas, divider inset non-edge pemisah header dan daftar tag scrollable, item tag nomor inline, & source data flat
                 ├── CanvasWorkspace.tsx       # Kanvas lembar dokumen bersih dengan bounding box & drag-resize handles
                 └── TagInspectorPanel.tsx     # Inspektor tag: nama tag, pemilih kolom DB (optgroup), slider lebar/tinggi, & kode HEX
@@ -96,12 +96,11 @@ app/document/
 Fitur **Master Dokumen** dirancang untuk kebutuhan pembuatan dokumen cetak massal secara otomatis (seperti Ijazah, Sertifikat Lomba, Piagam Penghargaan, Surat Keterangan Aktif, dan Rapor) menggunakan sistem injeksi data dinamis.
 
 ### A. Konsep Kerja Marking Studio (Halaman Mandiri)
-1. **Alur Kerja Unggah Blanko Asli (PDF / Gambar Background)**:
-   - Pengguna mengunggah blanko dokumen fisik/desain asli dalam format PDF atau Gambar (PNG, JPG, SVG, WebP) sebagai latar belakang lembar kerja.
-   - Pilihan unggah tersedia di Sidebar Kiri, App Bar Atas, maupun *Drag-and-Drop* langsung ke kanvas.
-   - Jika blanko belum diunggah, kanvas menyediakan *dropzone* interaktif untuk memudahkan pemilihan berkas.
-2. **Halaman Khusus (Bukan Modal)**: Studio visual marking menggunakan layout layar penuh terdedikasi (`/document/master-templates/editor`) dengan app bar atas, daftar tag & blanko di kiri, lembar dokumen di tengah, dan inspektor di kanan.
-3. **Penempatan Tombol Simpan (Top-Right Sticky)**: Tombol *Simpan Template* diletakkan di sudut kanan atas header studio (`.btn` dengan ikon disket) dengan status *disabled* saat tidak ada perubahan data (`!isDirty`).
+1. **Dukungan Blanko Opsional (PDF / Gambar Background)**:
+   - Pengguna dapat mengunggah blanko dokumen fisik/desain asli dalam format PDF atau Gambar (PNG, JPG, SVG, WebP) sebagai latar belakang lembar kerja, ataupun membuat template langsung di atas lembar kertas putih bersih tanpa blanko (**Blanko Bersifat Opsional**).
+   - Opsi unggah blanko tersedia di Sidebar Kiri dan kanvas mendukung *drag-and-drop* file. Lembar dokumen kanvas dibuat bersih (*clean sheet*) tanpa placeholder kosong yang mengganggu pandangan isi dokumen.
+2. **Halaman Khusus (Bukan Modal)**: Studio visual marking menggunakan layout layar penuh terdedikasi (`/document/master-templates/editor`) dengan app bar atas, daftar tag & blanko di kiri, lembar dokumen di tengah, dan inspektor di kanan. Seleksi tag di kanvas terlindungi dari event bubbling sehingga klik tag di kanvas langsung memfokuskan elemen secara instan dan membuka propertinya di panel inspektor.
+3. **Penempatan Tombol Simpan (Top-Right Sticky)**: Tombol *Simpan Template* diletakkan di sudut kanan atas header studio (`.btn-flat` dengan warna `primary`, teks kontras putih, dan ikon disket) dengan status *disabled* saat tidak ada perubahan data (`!isDirty`).
 4. **Dimensi Kotak Pembatas (Width & Height)**:
    - Setiap tag memiliki kontrol `width` (lebar persentase 10% - 95%) dan `height` (tinggi persentase 3% - 30%).
    - Terdapat gagang pengubah ukuran (*resize handles*) di sisi kanan, bawah, dan sudut kotak untuk penyesuaian langsung di kanvas.

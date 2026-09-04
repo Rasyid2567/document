@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { toast } from 'react-toastify';
 import StudioHeader from './StudioHeader';
 import TagListPanel, { BlankoFileInfo } from './TagListPanel';
 import CanvasWorkspace from './CanvasWorkspace';
@@ -57,6 +56,10 @@ export default function MasterTemplateEditor() {
   const [title, setTitle] = useState(template.title);
   const [paperSize, setPaperSize] = useState<MasterDocumentTemplate['paperSize']>(template.paperSize || 'A4');
   const [orientation, setOrientation] = useState(template.orientation);
+  const [rotation, setRotation] = useState<number>(() => {
+    if (template.rotation !== undefined) return template.rotation;
+    return template.orientation === 'portrait' ? 90 : 0;
+  });
   const [markings, setMarkings] = useState<MarkingTag[]>(template.markings || []);
   const [selectedTagId, setSelectedTagId] = useState<string | null>(
     template.markings?.[0]?.id || null
@@ -86,6 +89,13 @@ export default function MasterTemplateEditor() {
     setTitle(template.title);
     setPaperSize(template.paperSize || 'A4');
     setOrientation(template.orientation);
+    setRotation(
+      template.rotation !== undefined
+        ? template.rotation
+        : template.orientation === 'portrait'
+        ? 90
+        : 0
+    );
     setMarkings(template.markings || []);
     setSelectedTagId(template.markings?.[0]?.id || null);
     if (template.blankPdfUrl) {
@@ -119,13 +129,11 @@ export default function MasterTemplateEditor() {
       size: sizeStr,
     });
     setIsDirty(true);
-    toast.success(`Berkas blanko "${file.name}" berhasil dipasang.`);
   };
 
   const handleRemoveBlanko = () => {
     setBlankFile(null);
     setIsDirty(true);
-    toast.info('Latar belakang blanko dihapus.');
   };
 
   // Add a brand new tag to canvas
@@ -208,6 +216,22 @@ export default function MasterTemplateEditor() {
     setIsDirty(true);
   };
 
+  // Duplicate an existing tag with slight offset
+  const handleDuplicateTag = (tagId: string) => {
+    const original = markings.find((m) => m.id === tagId);
+    if (!original) return;
+    const newTag: MarkingTag = {
+      ...original,
+      id: `tag-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      name: `${original.name || original.label || 'Tag'} (Duplikat)`,
+      x: Math.min(Math.round(original.x + 3), 85),
+      y: Math.min(Math.round(original.y + 3), 85),
+    };
+    setMarkings((prev) => [...prev, newTag]);
+    setSelectedTagId(newTag.id);
+    setIsDirty(true);
+  };
+
   // Update tag properties
   const handleUpdateTag = (tagId: string, updates: Partial<MarkingTag>) => {
     setMarkings((prev) =>
@@ -227,6 +251,16 @@ export default function MasterTemplateEditor() {
     router.push('/document/master-templates');
   };
 
+  // 90-degree incremental rotation handler (0° -> 90° -> 180° -> 270° -> 0°)
+  const handleRotate = () => {
+    setRotation((prev) => {
+      const next = (prev + 90) % 360;
+      setOrientation(next === 90 || next === 270 ? 'portrait' : 'landscape');
+      return next;
+    });
+    setIsDirty(true);
+  };
+
   // Save changes
   const handleSave = () => {
     setIsSaving(true);
@@ -235,6 +269,7 @@ export default function MasterTemplateEditor() {
       title: title.trim() || 'Template Tanpa Judul',
       paperSize,
       orientation,
+      rotation,
       blankPdfUrl: blankFile?.url || '',
       blankFileType: blankFile?.type,
       blankFileName: blankFile?.name,
@@ -248,13 +283,12 @@ export default function MasterTemplateEditor() {
 
     setTimeout(() => {
       setIsSaving(false);
-      toast.success('Konfigurasi Master Dokumen & Blanko berhasil disimpan!');
       router.push('/document/master-templates');
     }, 400);
   };
 
   return (
-    <div className="w-full h-screen flex flex-col bg-slate-100 overflow-hidden select-none">
+    <div className="w-full h-screen flex flex-col bg-slate-100 overflow-hidden">
       {/* 1. STUDIO TOP APP BAR */}
       <StudioHeader
         paperSize={paperSize}
@@ -262,11 +296,8 @@ export default function MasterTemplateEditor() {
           setPaperSize(val);
           setIsDirty(true);
         }}
-        orientation={orientation}
-        onToggleOrientation={() => {
-          setOrientation((prev) => (prev === 'landscape' ? 'portrait' : 'landscape'));
-          setIsDirty(true);
-        }}
+        rotation={rotation}
+        onRotate={handleRotate}
         zoom={zoom}
         onZoomChange={setZoom}
         onFitZoom={() => setFitTrigger((prev) => prev + 1)}
@@ -299,6 +330,7 @@ export default function MasterTemplateEditor() {
         <CanvasWorkspace
           paperSize={paperSize}
           orientation={orientation}
+          rotation={rotation}
           markings={markings}
           selectedTagId={selectedTagId}
           onSelectTag={setSelectedTagId}
@@ -317,6 +349,11 @@ export default function MasterTemplateEditor() {
           selectedTag={selectedTag}
           onUpdateTag={handleUpdateSelectedTag}
           onRemoveTag={handleRemoveTag}
+          onDuplicateTag={handleDuplicateTag}
+          paperSize={paperSize}
+          orientation={orientation}
+          totalTagsCount={markings.length}
+          blankFileName={blankFile?.name}
         />
       </div>
     </div>

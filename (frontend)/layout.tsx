@@ -59,7 +59,7 @@ export default function DocumentLayout({ children }: { children: ReactNode }) {
     <ContextGlobal.Provider value={{ UserAuthed, setUserAuthed, StatusCode, setStatusCode }}>
       <ContextApp.Provider value={{ ca }}>
         <PeriodWarning UserAuthed={UserAuthed} />
-        <main className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col antialiased select-none text-slate-800">
+        <main className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col antialiased text-slate-800">
           {UserAuthed?.authStatus && [200, 202, 422].includes(StatusCode) ? (
             children
           ) : (
