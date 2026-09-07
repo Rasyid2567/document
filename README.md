@@ -66,7 +66,7 @@ app/document/
     │   ├── documentTagFields.ts              # Definisi kamus kolom-kolom DB sekolah untuk tag template
     │   ├── documentMockData.ts               # Dataset realistis folder, file, master, & siswa
     │   ├── DocumentExplorerShell.tsx         # Layout controller 2-panel Finder & Nav History
-    │   ├── FolderTreeSidebar.tsx             # Panel navigasi pohon direktori & pinned item
+    │   ├── FolderTreeSidebar.tsx             # Panel navigasi pohon direktori dengan garis pandu hierarki (tree guide lines) & icon selektif (Home, Master Dokumen, Semua Berkas, Tempat Sampah, Penyimpanan)
     │   └── DocumentExportDrawer.tsx          # Drawer wizard ekspor dokumen
     ├── _partials/                            # Komponen single-use File Explorer
     │   ├── FileExplorerToolbar.tsx           # Toolbar Finder nav, search, & view toggle
@@ -143,7 +143,7 @@ Fitur ini mengatasi kebutuhan elemen dokumen yang harus selalu tercetak di setia
 ### E. Flow Ekspor Dokumen (`DocumentExportDrawer`)
 ```text
 [Katalog Master Dokumen] 
-       │ (Klik tombol "Preview/Gunakan")
+       │ (Klik pada gambar pratinjau lembar kartu)
        ▼
 [DocumentExportDrawer] 
        ├─ Step 1: Filter Data Sumber (Pilih Tingkat/Kelas, Jurusan, Pencarian Nama/NISN)

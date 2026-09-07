@@ -319,7 +319,7 @@ export default function DocumentExportDrawer({
           </div>
 
           {/* Right Column: Live Injected PDF Preview */}
-          <div className="flex-1 bg-slate-800 p-4 sm:p-6 flex flex-col items-center justify-center overflow-hidden relative select-none">
+          <div className="flex-1 bg-slate-800 p-4 sm:p-6 flex flex-col items-center justify-center overflow-hidden relative">
             {/* Top Indicator & Multi-Page Navigation */}
             {(() => {
               const tableTag = template.markings.find((m) => m.type === 'table');
@@ -403,7 +403,7 @@ export default function DocumentExportDrawer({
                   <div className="absolute inset-3 sm:inset-4 border border-dashed border-amber-600/30 rounded pointer-events-none" />
 
                   {/* Header */}
-                  <div className="text-center pt-4 sm:pt-5 pointer-events-none select-none opacity-40">
+                  <div className="text-center pt-4 sm:pt-5 opacity-40">
                     <div className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest text-slate-800">
                       PEMERINTAH PROVINSI • DINAS PENDIDIKAN
                     </div>
@@ -448,7 +448,7 @@ export default function DocumentExportDrawer({
                               height: `${tag.height || 40}%`,
                               transform: 'translate(-50%, -50%)',
                             }}
-                            className="absolute bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden text-[8px] pointer-events-none z-10"
+                            className="absolute bg-white border border-slate-300 shadow-2xs rounded-xs flex flex-col overflow-hidden text-[8px] z-10"
                           >
                             {/* Table Header */}
                             <div
@@ -529,7 +529,7 @@ export default function DocumentExportDrawer({
                             color: tag.color,
                             opacity: tag.opacity !== undefined ? tag.opacity : 1,
                           }}
-                          className="absolute px-1 whitespace-pre-line pointer-events-none"
+                          className="absolute px-1 whitespace-pre-line"
                         >
                           <span>{injectedVal}</span>
                         </div>
@@ -537,7 +537,7 @@ export default function DocumentExportDrawer({
                     })}
 
                   {/* Footer */}
-                  <div className="flex justify-between items-end px-8 pb-4 pointer-events-none select-none opacity-50 text-[9px] text-slate-700">
+                  <div className="flex justify-between items-end px-8 pb-4 opacity-50 text-[9px] text-slate-700">
                     <div>
                       <div>Mengetahui,</div>
                       <div className="font-bold mt-4">Kepala Sekolah</div>

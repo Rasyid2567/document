@@ -468,10 +468,7 @@ export default function CanvasWorkspace({
       onDragOver={handleCanvasDragOver}
       onDragLeave={handleCanvasDragLeave}
       onDrop={handleCanvasDrop}
-      className={cn(
-        'flex-1 bg-slate-900 overflow-auto relative',
-        dragMode && 'select-none'
-      )}
+      className="flex-1 bg-slate-900 overflow-auto relative"
       style={{
         backgroundImage:
           'radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to right, #0f172a, #1e293b, #0f172a)',
@@ -538,14 +535,14 @@ export default function CanvasWorkspace({
                 <img
                   src={blankFile.url}
                   alt="Blanko Dokumen"
-                  className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
+                  className="absolute inset-0 w-full h-full object-fill pointer-events-none z-0"
                 />
               ) : (
                 /* PDF Document Background via Iframe / Embed */
                 <iframe
                   src={`${blankFile.url}#toolbar=0&navpanes=0&scrollbar=0`}
                   title="Pratinjau Blanko PDF"
-                  className="absolute inset-0 w-full h-full pointer-events-none select-none z-0 border-0 bg-white"
+                  className="absolute inset-0 w-full h-full pointer-events-none z-0 border-0 bg-white"
                 />
               )}
             </>
@@ -592,7 +589,6 @@ export default function CanvasWorkspace({
                 }}
                 className={cn(
                   'absolute cursor-move transition-shadow z-20 group',
-                  dragMode && 'select-none',
                   isSelected
                     ? 'ring-2 ring-primary ring-offset-1 ring-offset-white/80 bg-primary/10 shadow-lg rounded-xs'
                     : 'hover:ring-1 hover:ring-slate-400/80 rounded-xs'

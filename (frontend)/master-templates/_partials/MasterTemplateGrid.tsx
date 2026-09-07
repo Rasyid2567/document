@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import {
-  EyeIcon,
   DotsThreeVerticalIcon,
   PencilIcon,
   TrashSimpleIcon,
@@ -52,33 +51,57 @@ function MasterTemplateCard({
   ];
 
   return (
-    <div className="group bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+    <div className="group bg-white rounded-xl border border-slate-200 hover:border-slate-300/90 transition-colors duration-200 flex flex-col">
       {/* Card Top: Simulated Mini PDF Sheet Preview with Uniform Height */}
-      <div className="h-44 bg-slate-50/80 border-b border-slate-100 flex items-center justify-center p-3 shrink-0">
+      <div className="relative h-40 bg-slate-50/70 group-hover:bg-slate-100/80 rounded-t-xl border-b border-slate-100 flex items-center justify-center p-3 shrink-0 transition-colors duration-200">
+        {/* 3-Dots Dropdown on the Top-Right (Circular button without shadow) */}
+        <div className="absolute top-2.5 right-2.5 z-10">
+          <span
+            ref={refBtnAction}
+            className={cn(
+              'h-7 w-7 shrink-0 flex items-center justify-center rounded-full transition-colors',
+              actionState?.show
+                ? 'bg-sky-100 text-sky-700'
+                : 'bg-white/80 hover:bg-white text-slate-600 hover:text-black cursor-pointer border border-slate-200/70'
+            )}
+            onClick={(event) => {
+              event.stopPropagation();
+              const btnElement = event.currentTarget;
+              setActionState(onClickShortAction(refShortAction, btnElement));
+            }}
+            title="Opsi Template"
+          >
+            <DotsThreeVerticalIcon weight="bold" className="text-base" />
+          </span>
+        </div>
+
+        {/* Mini Sheet Preview (Gambar preview - satu-satunya pemicu modal) */}
         <div
+          onClick={() => onUseTemplate(template)}
           className={cn(
-            'relative bg-white border border-slate-200 rounded shadow-xs overflow-hidden flex flex-col justify-between p-2 select-none pointer-events-none',
+            'relative bg-white border border-slate-200 rounded shadow-xs overflow-hidden flex flex-col justify-between p-2 cursor-pointer transition-transform duration-200 ease-out hover:scale-105',
             template.orientation === 'landscape'
-              ? 'h-[120px] aspect-[1.414/1]'
-              : 'h-[148px] aspect-[1/1.414]'
+              ? 'h-[102px] aspect-[1.414/1]'
+              : 'h-[126px] aspect-[1/1.414]'
           )}
+          title={`Klik untuk pratinjau: ${template.title}`}
         >
           {/* Mini Frame */}
           <div className="absolute inset-1 border border-slate-200 rounded" />
 
           {/* Mini Header */}
-          <div className="text-center opacity-40">
+          <div className="text-center opacity-40 leading-tight">
             <div className="text-[6px] font-bold text-slate-700">PEMERINTAH PROVINSI</div>
             <div className="text-[7px] font-bold text-slate-900">SMK TEKNOLOGI INFORMASI</div>
           </div>
 
           {/* Mini Tag Placeholders */}
           <div className="space-y-0.5 text-center my-auto">
-            <div className="inline-block bg-blue-50 text-blue-700 text-[8px] font-bold px-1.5 py-0.2 rounded border border-blue-200/60">
+            <div className="inline-block bg-blue-50 text-blue-700 text-[7px] font-bold px-1.5 py-0.5 rounded border border-blue-200/60 max-w-full truncate">
               {template.markings[0]?.tagKey || '{{nama}}'}
             </div>
             <div className="text-[6px] text-slate-400">
-              {template.markings.length} tag dinamis terpasang
+              {template.markings.length} tag dinamis
             </div>
           </div>
 
@@ -90,45 +113,20 @@ function MasterTemplateCard({
         </div>
       </div>
 
-      {/* Card Body: Content & Action Buttons */}
-      <div className="p-4 flex flex-col gap-3 bg-white">
-        <div>
-          <h4 className="text-sm font-bold text-slate-800 line-clamp-1">
-            {template.title}
-          </h4>
-          <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
-            <span className="capitalize">
-              {template.paperSize} • {template.orientation}
-            </span>
-            <span className="text-[11px] text-slate-400 font-mono">
-              {template.updatedAt}
-            </span>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          {/* Prominent "Preview" Button on the left with EyeIcon */}
-          <button
-            type="button"
-            onClick={() => onUseTemplate(template)}
-            className="btn h-8 text-xs px-3.5 font-semibold"
-          >Preview</button>
-
-          {/* 3-Dots Dropdown on the right */}
-          <span
-            ref={refBtnAction}
-            className={cn(
-              'h-8 w-8 shrink-0 flex items-center justify-center rounded-lg cursor-pointer text-slate-600 hover:bg-slate-100',
-              actionState?.show && 'bg-sky-100 text-sky-700'
-            )}
-            onClick={(event) => {
-              event.stopPropagation();
-              const btnElement = event.currentTarget;
-              setActionState(onClickShortAction(refShortAction, btnElement));
-            }}
-          >
-            <DotsThreeVerticalIcon weight="bold" className="text-base" />
+      {/* Card Body: Content (Nama template statis tanpa action & background putih tetap) */}
+      <div className="p-3.5 flex flex-col bg-white rounded-b-xl">
+        <h4
+          className="text-[13px] font-bold text-slate-800 line-clamp-1"
+          title={template.title}
+        >
+          {template.title}
+        </h4>
+        <div className="flex items-center justify-between text-xs text-slate-400 mt-1">
+          <span className="capitalize text-slate-500 font-medium text-[11px]">
+            {template.paperSize} • {template.orientation}
+          </span>
+          <span className="font-mono text-[11px]">
+            {template.updatedAt}
           </span>
         </div>
       </div>
@@ -171,16 +169,18 @@ export default function MasterTemplateGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 p-5 pb-32 overflow-y-auto h-full items-start">
-      {templates.map((template) => (
-        <MasterTemplateCard
-          key={template.id}
-          template={template}
-          onUseTemplate={onUseTemplate}
-          onEditTemplate={onEditTemplate}
-          onDeleteTemplate={onDeleteTemplate}
-        />
-      ))}
+    <div className="h-full overflow-y-auto p-5 pb-32">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-start">
+        {templates.map((template) => (
+          <MasterTemplateCard
+            key={template.id}
+            template={template}
+            onUseTemplate={onUseTemplate}
+            onEditTemplate={onEditTemplate}
+            onDeleteTemplate={onDeleteTemplate}
+          />
+        ))}
+      </div>
     </div>
   );
 }
