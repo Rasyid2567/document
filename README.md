@@ -67,7 +67,8 @@ app/document/
     │   ├── documentMockData.ts               # Dataset realistis folder, file, master, & siswa
     │   ├── DocumentExplorerShell.tsx         # Layout controller 2-panel Finder & Nav History
     │   ├── FolderTreeSidebar.tsx             # Panel navigasi pohon direktori dengan garis pandu hierarki (tree guide lines) & icon selektif (Home, Master Dokumen, Semua Berkas, Tempat Sampah, Penyimpanan)
-    │   └── DocumentExportDrawer.tsx          # Drawer wizard ekspor dokumen
+    │   ├── DocumentPrintPreviewModal.tsx     # Modal preview & cetak dokumen (variant plain, filter adaptif, infinite scroll manual, & is_all select)
+    │   └── DocumentExportDrawer.tsx          # Re-export alias backward compatibility
     ├── _partials/                            # Komponen single-use File Explorer
     │   ├── FileExplorerToolbar.tsx           # Toolbar Finder nav, search, & view toggle
     │   ├── FileGridView.tsx                  # Tampilan berkas model kartu (grid view)
@@ -76,15 +77,17 @@ app/document/
     │   ├── NewFolderModal.tsx                # Modal buat folder baru (toHide & max-w-md)
     │   └── FilePreviewModal.tsx              # Modal pratinjau dokumen (toHide & max-w-4xl)
     └── master-templates/
+        ├── README.md                         # Dokumentasi katalog master template dokumen
         ├── page.tsx                          # Route langsung Master Dokumen
         ├── _partials/
-        │   └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen
+        │   └── MasterTemplateGrid.tsx        # Grid kartu katalog master dokumen bersih (tanpa tanggal & badge, judul & edit berbasis Link)
         └── editor/                           # Halaman Mandiri Studio Marking Master Dokumen
+            ├── README.md                     # Dokumentasi studio visual editor
             ├── page.tsx                      # Route entry point /document/master-templates/editor
             └── _partials/
                 ├── MasterTemplateEditor.tsx  # Kontainer studio 3-kolom & sinkronisasi data
-                ├── StudioHeader.tsx          # App bar studio: navigasi back sleek, label "Form Template Dokumen", zoom slider/scroll flat tanpa background card, pemilih ukuran kertas (A4, F4, Letter, Legal, A3), tombol Putar 90° (0°, 90°, 180°, 270°), & tombol Simpan .btn-flat warna primary dengan rounded seragam
-                ├── TagListPanel.tsx          # Panel kiri: background polos soft-gray (bg-slate-50) tanpa border pembatas antar-seksi, judul template klik-untuk-edit, upload blanko teks ringkas, divider inset non-edge pemisah header dan daftar tag scrollable, item tag nomor inline, & source data flat
+                ├── StudioHeader.tsx          # App bar studio: navigasi back ArrowLeft standar berbasis Link (open in new tab), label "Form Template Dokumen", zoom slider/scroll flat, pemilih ukuran kertas, tombol Putar 90°, & tombol Simpan
+                ├── TagListPanel.tsx          # Panel kiri: background soft-gray (bg-slate-50), judul template inline, upload blanko, Sumber Data Utama, & daftar tag
                 ├── CanvasWorkspace.tsx       # Kanvas lembar dokumen bersih dengan bounding box & drag-resize handles
                 └── TagInspectorPanel.tsx     # Inspektor tag: nama tag, pemilih kolom DB (optgroup), slider lebar/tinggi, & kode HEX
 ```
@@ -140,19 +143,35 @@ Fitur ini mengatasi kebutuhan elemen dokumen yang harus selalu tercetak di setia
 3. **Footer & Titimangsa**: Catatan kaki, nomor halaman, atau pengesahan dokumen yang harus hadir konsisten di setiap lembar.
 4. **Perilaku Seleksi & Sinkronisasi**: Mengedit atau memindahkan tag dengan `showOnAllPages: true` di salah satu halaman akan otomatis menyinkronkan posisinya di seluruh halaman secara global.
 
-### E. Flow Ekspor Dokumen (`DocumentExportDrawer`)
+### E. Flow Preview & Cetak Dokumen (`DocumentPrintPreviewModal`)
 ```text
 [Katalog Master Dokumen] 
-       │ (Klik pada gambar pratinjau lembar kartu)
+       │ (Klik pada gambar pratinjau lembar kartu atau opsi "Preview & Cetak")
        ▼
-[DocumentExportDrawer] 
-       ├─ Step 1: Filter Data Sumber (Pilih Tingkat/Kelas, Jurusan, Pencarian Nama/NISN)
-       ├─ Step 2: Seleksi Entitas (Pilih siswa individual atau Select-All)
-       ├─ Step 3: Live Injected Preview (Multi-Halaman & Injeksi Tabel Nilai Riil Siswa)
-       │    ├─ Halaman 1: Identitas Siswa + Tabel Nilai Baris 1-N + Elemen Berulang
-       │    └─ Halaman 2: Lanjutan Tabel Nilai Baris N+1-Total + Header Tabel Berulang + Elemen Berulang
-       └─ Step 4: Generate & Download (Output Single Merged PDF atau ZIP File)
+[DocumentPrintPreviewModal (variant="plain")] 
+       ├─ Step 1: Filter Adaptif Sumber Data Utama
+       │    ├─ Siswa: Kelas/Rombel, Jurusan, Tingkat, & Pencarian Nama/NISN
+       │    ├─ Kelas: Tingkat, Jurusan, Gedung, & Pencarian Rombel/Ruang/Wali
+       │    └─ Guru / GTK: Status Kepegawaian (PNS/PPPK/Honorer), Mapel, & NIP/Nama
+       ├─ Step 2: Paginasi Manual Infinite Scroll ("Tampilkan Selebihnya")
+       │    └─ Data ditampilkan per batch (6 data), tombol klik manual untuk memuat batch selanjutnya
+       ├─ Step 3: Checkbox "Pilih Semua" Menjangkau Seluruh Data (Antisipasi API)
+       │    ├─ Memilih seluruh hasil filter (bukan hanya lembar saat ini)
+       │    └─ Menyiapkan kontrak state API: is_all: true / is_all: false (dengan item_ids)
+       ├─ Step 4: Live Injected Preview & Navigasi Multi-Halaman
+       │    ├─ Injeksi real-time nilai dari record yang aktif diklik
+       │    ├─ Navigasi lembar tabel dinamis (Halaman 1, 2, dst. untuk rapor)
+       │    └─ Render blanko background & penempatan posisi tag presisi
+       └─ Step 5: Format Output & Eksekusi (Single Merged PDF, ZIP File, atau Cetak Langsung)
 ```
+
+### F. Tampilan Kartu Bersih & Navigasi Berbasis Link (Open in New Tab)
+1. **Desain Kartu Katalog Bersih**:
+   - Kartu template dokumen pada `MasterTemplateGrid` disederhanakan: informasi tanggal dan badge dataset dihilangkan agar fokus pada pratinjau lembar dan judul dokumen.
+   - Hanya menampilkan spesifikasi esensial ukuran dan orientasi kertas (`A4 • Landscape` / `A4 • Portrait`).
+2. **Dukungan Klik Kanan "Open in New Tab"**:
+   - Seluruh elemen navigasi di sub-aplikasi E-Dokumen (tombol *Tambah Master*, judul kartu template, menu *Edit* pada dropdown 3-titik, tombol kembali di header studio, serta item sidebar *Home*, *Master Dokumen*, dan pohon folder) menggunakan komponen Next.js **`<Link>`** dengan atribut `href` native.
+   - Operator sekolah dapat mengklik kanan untuk membuka di tab baru (*Open link in new tab*), klik tengah (*middle-click*), atau Ctrl/Cmd + klik tanpa kehilangan konteks kerja saat ini.
 
 ---
 

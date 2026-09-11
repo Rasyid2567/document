@@ -662,7 +662,7 @@ export default function CanvasWorkspace({
                               }}
                               className="px-1.5 truncate"
                             >
-                              {row[col.key] !== undefined ? String(row[col.key]) : '-'}
+                              {(row as Record<string, any>)[col.key] !== undefined ? String((row as Record<string, any>)[col.key]) : '-'}
                             </div>
                           ))}
                         </div>

@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import {
-  CaretLeftIcon,
+  ArrowLeftIcon,
   FloppyDiskIcon,
   MagnifyingGlassPlusIcon,
   MagnifyingGlassMinusIcon,
@@ -20,7 +21,8 @@ interface StudioHeaderProps {
   onFitZoom?: () => void;
   isDirty: boolean;
   isSaving: boolean;
-  onBack: () => void;
+  onBack?: () => void;
+  backHref?: string;
   onSave: () => void;
 }
 
@@ -35,20 +37,21 @@ export default function StudioHeader({
   isDirty,
   isSaving,
   onBack,
+  backHref = '/document/master-templates',
   onSave,
 }: StudioHeaderProps) {
   return (
     <header className="h-14 px-3 sm:px-5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0 shadow-2xs z-30">
-      {/* Left: ONLY Back Button & Label "Form Template Dokumen" */}
+      {/* Left: Standard Back Button (Arrow Link) & Label "Form Template Dokumen" */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <button
-          type="button"
+        <Link
+          href={backHref}
           onClick={onBack}
           className="w-8 h-8 rounded flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition-colors shrink-0"
           title="Kembali ke Katalog Master Dokumen"
         >
-          <CaretLeftIcon size={18} weight="bold" />
-        </button>
+          <ArrowLeftIcon size={18} weight="bold" />
+        </Link>
 
         <h1 className="text-xs font-semibold text-slate-500 tracking-tight">
           Form Template Dokumen

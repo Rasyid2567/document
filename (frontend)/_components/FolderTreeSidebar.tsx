@@ -38,6 +38,7 @@ export default function FolderTreeSidebar({
   });
 
   const toggleExpand = (folderId: string, e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     setExpandedFolderIds((prev) => ({
       ...prev,
@@ -62,11 +63,12 @@ export default function FolderTreeSidebar({
       return (
         <div key={folder.id}>
           {/* Root node (Semua Berkas): Retains FolderIcon */}
-          <div
+          <Link
+            href={`/document?folder=${folder.id}`}
             onClick={() => onSelectFolder(folder.id)}
             style={{ paddingLeft: '10px' }}
             className={cn(
-              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs cursor-pointer transition-colors duration-150 mt-0.5',
+              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs transition-colors duration-150 mt-0.5',
               isSelected
                 ? 'bg-primary/10 text-primary font-bold shadow-xs'
                 : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 font-medium'
@@ -88,18 +90,19 @@ export default function FolderTreeSidebar({
             {/* Caret expander placed at the right side */}
             {hasChildren && (
               <button
+                type="button"
                 onClick={(e) => toggleExpand(folder.id, e)}
                 className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-300/60 text-slate-400 hover:text-slate-700 transition-colors shrink-0"
                 title={isExpanded ? 'Tutup folder' : 'Buka folder'}
               >
                 {isExpanded ? (
-                  <CaretDownIcon size={12} weight="bold" />
+                   <CaretDownIcon size={12} weight="bold" />
                 ) : (
                   <CaretRightIcon size={12} weight="bold" />
                 )}
               </button>
             )}
-          </div>
+          </Link>
 
           {/* Sub-tree Children Render under Root */}
           {hasChildren && isExpanded && (
@@ -140,10 +143,11 @@ export default function FolderTreeSidebar({
           </div>
 
           {/* Sub-folder Item Pill (No folder icon) */}
-          <div
+          <Link
+            href={`/document?folder=${folder.id}`}
             onClick={() => onSelectFolder(folder.id)}
             className={cn(
-              'group flex-1 h-8 flex items-center gap-1.5 px-2 rounded-lg text-xs cursor-pointer transition-colors duration-15 min-w-0',
+              'group flex-1 h-8 flex items-center gap-1.5 px-2 rounded-lg text-xs transition-colors duration-15 min-w-0',
               isSelected
                 ? 'bg-primary/10 text-primary font-bold shadow-xs'
                 : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 font-medium'
@@ -155,6 +159,7 @@ export default function FolderTreeSidebar({
             {/* Caret expander placed at the right side */}
             {hasChildren && (
               <button
+                type="button"
                 onClick={(e) => toggleExpand(folder.id, e)}
                 className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-300/60 text-slate-400 hover:text-slate-700 transition-colors shrink-0"
                 title={isExpanded ? 'Tutup folder' : 'Buka folder'}
@@ -166,7 +171,7 @@ export default function FolderTreeSidebar({
                 )}
               </button>
             )}
-          </div>
+          </Link>
         </div>
 
         {/* Nested Children Render */}
@@ -214,11 +219,12 @@ export default function FolderTreeSidebar({
         {/* Single continuous list with identical item spacing across all items */}
         <div className="space-y-0.5">
           {/* Home */}
-          <div
+          <Link
+            href="/document"
             onClick={() => onSelectFolder(null)}
             style={{ paddingLeft: '10px' }}
             className={cn(
-              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs cursor-pointer transition-colors duration-150 my-0.5',
+              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs transition-colors duration-150 my-0.5',
               !isMasterTemplateActive && activeFolderId === null
                 ? 'bg-primary/10 text-primary font-bold shadow-xs'
                 : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 font-medium'
@@ -230,14 +236,15 @@ export default function FolderTreeSidebar({
               className="text-slate-500 shrink-0"
             />
             <span className="flex-1">Home</span>
-          </div>
+          </Link>
 
           {/* Master Dokumen: Tepat di bawah Home tanpa jarak tambahan */}
-          <div
+          <Link
+            href="/document/master-templates"
             onClick={onSelectMasterTemplates}
             style={{ paddingLeft: '10px' }}
             className={cn(
-              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs cursor-pointer transition-colors duration-150 my-0.5',
+              'group h-8 flex items-center gap-2 pr-2 rounded-lg text-xs transition-colors duration-150 my-0.5',
               isMasterTemplateActive
                 ? 'bg-primary/10 text-primary font-bold shadow-xs'
                 : 'text-slate-700 hover:bg-slate-200/60 hover:text-slate-900 font-medium'
@@ -249,7 +256,7 @@ export default function FolderTreeSidebar({
               className="text-blue-600 shrink-0"
             />
             <span className="flex-1">Master Dokumen</span>
-          </div>
+          </Link>
 
           {/* Direktori Folder: Langsung menyatu dengan jarak yang sama */}
           {folders.map((folder, index) =>

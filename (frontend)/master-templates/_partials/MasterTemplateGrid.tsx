@@ -1,11 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   DotsThreeVerticalIcon,
   PencilIcon,
   TrashSimpleIcon,
   UploadSimpleIcon,
+  PrinterIcon,
 } from '@phosphor-icons/react';
 import { cn } from '@/externals/utils/fe';
 import ShortAction, { onClickShortAction, typeShortActionState } from '@/externals/components/tables/ShortAction';
@@ -39,9 +41,14 @@ function MasterTemplateCard({
 
   const actions: typeSingleActionTable[] = [
     {
+      label: 'Preview & Cetak',
+      icon: <PrinterIcon weight="bold" className="text-base" />,
+      onClick: () => onUseTemplate(template),
+    },
+    {
       label: 'edit',
       icon: <PencilIcon weight="bold" className="text-base" />,
-      onClick: () => onEditTemplate(template),
+      href: `/document/master-templates/editor?id=${template.id}`,
     },
     {
       label: 'hapus',
@@ -113,20 +120,17 @@ function MasterTemplateCard({
         </div>
       </div>
 
-      {/* Card Body: Content (Nama template statis tanpa action & background putih tetap) */}
+      {/* Card Body: Content (Nama template berupa Link untuk open in new tab & background putih tetap) */}
       <div className="p-3.5 flex flex-col bg-white rounded-b-xl">
-        <h4
-          className="text-[13px] font-bold text-slate-800 line-clamp-1"
+        <div
+          className="text-[13px] font-bold text-slate-800"
           title={template.title}
         >
           {template.title}
-        </h4>
-        <div className="flex items-center justify-between text-xs text-slate-400 mt-1">
+        </div>
+        <div className="text-xs text-slate-400 mt-1">
           <span className="capitalize text-slate-500 font-medium text-[11px]">
             {template.paperSize} • {template.orientation}
-          </span>
-          <span className="font-mono text-[11px]">
-            {template.updatedAt}
           </span>
         </div>
       </div>
@@ -157,13 +161,13 @@ export default function MasterTemplateGrid({
         <p className="text-xs text-slate-400 max-w-sm mt-1 mb-4">
           Buat template master dokumen dengan atau tanpa blanko dan atur posisi tag dinamis.
         </p>
-        <button
-          onClick={onCreateNewClick}
+        <Link
+          href="/document/master-templates/editor"
           className="btn text-xs py-2 px-4 flex items-center gap-1.5 shadow-xs"
         >
           <UploadSimpleIcon size={15} weight="bold" />
           <span>Tambah Master Dokumen</span>
-        </button>
+        </Link>
       </div>
     );
   }

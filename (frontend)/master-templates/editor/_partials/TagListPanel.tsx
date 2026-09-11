@@ -10,9 +10,11 @@ import {
   FileImageIcon,
   ArrowsClockwiseIcon,
   PencilSimpleIcon,
+  CaretDownIcon,
 } from '@phosphor-icons/react';
 import { cn } from '@/externals/utils/fe';
-import { MarkingTag } from '../../../_components/types';
+import { MarkingTag, TemplateDatasetType } from '../../../_components/types';
+import { DATASET_TYPE_CONFIGS } from '../../../_components/documentTagFields';
 
 export interface BlankoFileInfo {
   url: string;
@@ -24,6 +26,8 @@ export interface BlankoFileInfo {
 interface TagListPanelProps {
   title: string;
   onTitleChange: (newTitle: string) => void;
+  datasetType: TemplateDatasetType;
+  onDatasetTypeChange: (type: TemplateDatasetType) => void;
   markings: MarkingTag[];
   selectedTagId: string | null;
   onSelectTag: (id: string) => void;
@@ -37,6 +41,8 @@ interface TagListPanelProps {
 export default function TagListPanel({
   title,
   onTitleChange,
+  datasetType = 'siswa',
+  onDatasetTypeChange,
   markings,
   selectedTagId,
   onSelectTag,
@@ -209,8 +215,41 @@ export default function TagListPanel({
         )}
       </div>
 
+      {/* 1.5. PILIHAN SUMBER DATA UTAMA: Bersih tanpa icon, badge & kurung */}
+      <div className="px-3.5 pb-2.5 shrink-0">
+        <div className="p-2.5 bg-white rounded border border-slate-200/90 shadow-2xs space-y-1.5">
+          <label className="text-[10px] font-semibold text-slate-600 block">
+            Sumber Data Utama
+          </label>
+
+          {/* Dataset Select Control */}
+          <div className="relative">
+            <select
+              value={datasetType}
+              onChange={(e) => onDatasetTypeChange(e.target.value as TemplateDatasetType)}
+              className="w-full text-xs font-semibold text-slate-800 bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200 rounded px-2.5 py-1.5 pr-7 outline-hidden focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary/20 appearance-none shadow-2xs cursor-pointer transition-colors"
+              title="Pilih sumber data utama untuk dokumen ini"
+            >
+              <option value="siswa">Siswa / Peserta Didik</option>
+              <option value="kelas">Rombel / Kelas & Ruangan</option>
+              <option value="guru">Guru & Tenaga Kependidikan</option>
+            </select>
+            <CaretDownIcon
+              size={12}
+              weight="bold"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+          </div>
+
+          {/* Contextual Description */}
+          <p className="text-[9.5px] text-slate-400 leading-snug">
+            {DATASET_TYPE_CONFIGS[datasetType]?.description}
+          </p>
+        </div>
+      </div>
+
       {/* 2. DAFTAR TAG HEADER: Clean title without icon & subtitle */}
-      <div className="px-3.5 pt-2 pb-2.5 flex items-center justify-between gap-2 shrink-0 min-h-[40px]">
+      <div className="px-3.5 pt-1.5 pb-2.5 flex items-center justify-between gap-2 shrink-0 min-h-[40px]">
         <h3 className="text-[11px] font-bold text-slate-700 tracking-tight">Daftar Tag</h3>
 
         {/* Compact "+ Tambah Tag" Button: ALWAYS visible */}

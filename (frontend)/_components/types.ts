@@ -74,11 +74,14 @@ export interface MarkingTag {
   tableConfig?: TableTagConfig;
 }
 
+export type TemplateDatasetType = 'siswa' | 'kelas' | 'guru';
+
 export interface MasterDocumentTemplate {
   id: string;
   title: string;
   description: string;
-  category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa' | 'Rapor';
+  category: 'Sertifikat' | 'Piagam' | 'Surat Resmi' | 'Kelulusan' | 'Kartu Siswa' | 'Rapor' | 'Label & Stiker';
+  datasetType?: TemplateDatasetType; // 'siswa' (default) | 'kelas' | 'guru'
   paperSize: 'A4' | 'F4' | 'Letter' | 'Legal' | 'A3';
   orientation: 'landscape' | 'portrait';
   rotation?: number; // 0 | 90 | 180 | 270
@@ -116,6 +119,26 @@ export interface StudentDataSource {
   attendance?: { sakit: number; izin: number; alpa: number };
 }
 
+export interface ClassDataSource {
+  id: number;
+  name: string;
+  shortName: string;
+  level: string;
+  major: string;
+  majorCode: string;
+  roomName: string;
+  roomCode: string;
+  building: string;
+  capacity: string;
+  studentCount: number;
+  homeroomTeacher: string;
+  homeroomNip: string;
+  homeroomPhone: string;
+  classLeader: string;
+  academicYear: string;
+  semester: string;
+}
+
 export interface ExportFilterParams {
   tingkat: string;
   kelas: string;
@@ -123,3 +146,30 @@ export interface ExportFilterParams {
   searchQuery: string;
   format: 'merged_pdf' | 'zip_pdf';
 }
+
+export interface TeacherDataSource {
+  id: number;
+  nama: string;
+  nip: string;
+  nuptk: string;
+  jabatan: string;
+  mapel: string;
+  pangkat: string;
+  pendidikan: string;
+  statusKepegawaian: 'PNS' | 'PPPK' | 'Honorer / GTT';
+  nomorSk: string;
+  tanggalSk: string;
+  kontak: string;
+  email: string;
+}
+
+export interface DocumentExportPayload {
+  template_id: string;
+  dataset_type: TemplateDatasetType;
+  is_all: boolean;
+  item_ids: number[];
+  format: 'merged_pdf' | 'zip_pdf' | 'print';
+  filter_params?: Record<string, any>;
+  total_selected: number;
+}
+

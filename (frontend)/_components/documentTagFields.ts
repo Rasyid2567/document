@@ -1,4 +1,13 @@
-import { TagColumnType, TableColumnDef } from './types';
+import { TagColumnType, TableColumnDef, TemplateDatasetType } from './types';
+
+export type DbTagCategory =
+  | 'Data Siswa'
+  | 'Akademik & Kelas'
+  | 'Nilai & Prestasi'
+  | 'Sekolah & Pengesahan'
+  | 'Tabel Rapor & Akademik'
+  | 'Data Ruang & Kelas'
+  | 'Data Guru & Tenaga Kependidikan';
 
 export interface DbTagColumnDefinition {
   id: string;
@@ -6,12 +15,8 @@ export interface DbTagColumnDefinition {
   sourceColumn: string;
   tagKey: string;
   type?: TagColumnType; // 'field' | 'table'
-  category:
-    | 'Data Siswa'
-    | 'Akademik & Kelas'
-    | 'Nilai & Prestasi'
-    | 'Sekolah & Pengesahan'
-    | 'Tabel Rapor & Akademik';
+  category: DbTagCategory;
+  datasetTypes?: TemplateDatasetType[]; // if undefined, available across all datasets
   sampleValue: string;
   defaultWidth: number;
   defaultHeight: number;
@@ -21,14 +26,61 @@ export interface DbTagColumnDefinition {
   sampleRows?: Record<string, any>[];
 }
 
+export interface DatasetTypeConfig {
+  id: TemplateDatasetType;
+  label: string;
+  shortLabel: string;
+  description: string;
+  primaryEntity: string;
+  badgeClass: string;
+  defaultTagKey: string;
+  defaultSourceColumn: string;
+}
+
+export const DATASET_TYPE_CONFIGS: Record<TemplateDatasetType, DatasetTypeConfig> = {
+  siswa: {
+    id: 'siswa',
+    label: 'Siswa / Peserta Didik',
+    shortLabel: 'Siswa',
+    description: 'Contoh: Rapor, sertifikat, kartu pelajar, atau biodata siswa',
+    primaryEntity: 'Siswa',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80',
+    defaultTagKey: '{{nama}}',
+    defaultSourceColumn: 'students.nama',
+  },
+  kelas: {
+    id: 'kelas',
+    label: 'Rombel / Kelas & Ruangan',
+    shortLabel: 'Kelas',
+    description: 'Contoh: Stiker pintu kelas, plang ruangan, denah, atau jadwal rombel',
+    primaryEntity: 'Kelas / Ruang',
+    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+    defaultTagKey: '{{nama_kelas}}',
+    defaultSourceColumn: 'classes.name',
+  },
+  guru: {
+    id: 'guru',
+    label: 'Guru & Tenaga Kependidikan',
+    shortLabel: 'Guru / GTK',
+    description: 'Contoh: Kartu pegawai, SK penugasan, atau sertifikat workshop',
+    primaryEntity: 'Guru / GTK',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+    defaultTagKey: '{{nama_guru}}',
+    defaultSourceColumn: 'teachers.name',
+  },
+};
+
 export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
-  // 1. DATA SISWA
+  // ==========================================
+  // 1. DATA SISWA (Khusus Dataset Siswa)
+  // ==========================================
   {
     id: 'col-student-name',
     name: 'Nama Lengkap Siswa',
     sourceColumn: 'students.nama',
     tagKey: '{{nama}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'MUHAMMAD RIZKY FIRDAUS',
     defaultWidth: 70,
     defaultHeight: 7,
@@ -41,6 +93,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.nisn',
     tagKey: '{{nisn}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'NISN: 0072849182',
     defaultWidth: 50,
     defaultHeight: 5,
@@ -53,6 +106,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.nis',
     tagKey: '{{nis}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: '21092',
     defaultWidth: 35,
     defaultHeight: 5,
@@ -65,6 +119,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.tempat_lahir',
     tagKey: '{{tempat_lahir}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'Bandung',
     defaultWidth: 40,
     defaultHeight: 5,
@@ -77,6 +132,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.tanggal_lahir',
     tagKey: '{{tanggal_lahir}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: '14 Mei 2009',
     defaultWidth: 40,
     defaultHeight: 5,
@@ -89,6 +145,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.jenis_kelamin',
     tagKey: '{{jenis_kelamin}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'Laki-laki',
     defaultWidth: 30,
     defaultHeight: 5,
@@ -101,6 +158,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.nama_ayah',
     tagKey: '{{nama_ayah}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'Ahmad Supardi',
     defaultWidth: 45,
     defaultHeight: 5,
@@ -112,19 +170,23 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.nama_ibu',
     tagKey: '{{nama_ibu}}',
     category: 'Data Siswa',
+    datasetTypes: ['siswa'],
     sampleValue: 'Nurhasanah',
     defaultWidth: 45,
     defaultHeight: 5,
     defaultAlign: 'left',
   },
 
-  // 2. AKADEMIK & KELAS
+  // ==========================================
+  // 2. AKADEMIK & KELAS (Relasi Siswa)
+  // ==========================================
   {
     id: 'col-class-name',
     name: 'Rombel / Kelas',
     sourceColumn: 'classes.name',
     tagKey: '{{kelas}}',
     category: 'Akademik & Kelas',
+    datasetTypes: ['siswa'],
     sampleValue: 'Kelas X RPL 1',
     defaultWidth: 45,
     defaultHeight: 5,
@@ -137,6 +199,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'majors.name',
     tagKey: '{{jurusan}}',
     category: 'Akademik & Kelas',
+    datasetTypes: ['siswa'],
     sampleValue: 'Rekayasa Perangkat Lunak',
     defaultWidth: 60,
     defaultHeight: 6,
@@ -149,6 +212,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'academic_years.year',
     tagKey: '{{tahun_ajaran}}',
     category: 'Akademik & Kelas',
+    datasetTypes: ['siswa'],
     sampleValue: '2025/2026',
     defaultWidth: 35,
     defaultHeight: 5,
@@ -160,19 +224,23 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'teachers.name',
     tagKey: '{{wali_kelas}}',
     category: 'Akademik & Kelas',
+    datasetTypes: ['siswa'],
     sampleValue: 'Budi Raharjo, S.Kom',
     defaultWidth: 50,
     defaultHeight: 5,
     defaultAlign: 'center',
   },
 
-  // 3. NILAI & PRESTASI
+  // ==========================================
+  // 3. NILAI & PRESTASI (Khusus Dataset Siswa)
+  // ==========================================
   {
     id: 'col-predicate-award',
     name: 'Predikat Kelulusan / Capaian',
     sourceColumn: 'achievements.predikat',
     tagKey: '{{predikat}}',
     category: 'Nilai & Prestasi',
+    datasetTypes: ['siswa'],
     sampleValue: 'Sebagai Juara 1 (Sangat Memuaskan)',
     defaultWidth: 65,
     defaultHeight: 6,
@@ -185,6 +253,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'grades.average_score',
     tagKey: '{{nilai_rata_rata}}',
     category: 'Nilai & Prestasi',
+    datasetTypes: ['siswa'],
     sampleValue: '88.75 (Delapan Puluh Delapan Koma Tujuh Lima)',
     defaultWidth: 55,
     defaultHeight: 5,
@@ -196,83 +265,319 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     sourceColumn: 'students.graduation_status',
     tagKey: '{{status_kelulusan}}',
     category: 'Nilai & Prestasi',
+    datasetTypes: ['siswa'],
     sampleValue: 'LULUS',
     defaultWidth: 40,
     defaultHeight: 6,
     defaultAlign: 'center',
   },
 
-  // 4. SEKOLAH & PENGESAHAN
+  // ==========================================
+  // 4. DATA RUANG & KELAS (Khusus Dataset Kelas: Stiker Ruangan, Pintu, dll)
+  // ==========================================
   {
-    id: 'col-doc-number',
-    name: 'Nomor Surat / Sertifikat',
-    sourceColumn: 'documents.document_number',
-    tagKey: '{{nomor_surat}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'No: 421.5/108/SMK-TI/VI/2026',
-    defaultWidth: 55,
-    defaultHeight: 5,
+    id: 'col-room-class-name',
+    name: 'Nama Rombel / Kelas',
+    sourceColumn: 'classes.name',
+    tagKey: '{{nama_kelas}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'KELAS X RPL 1',
+    defaultWidth: 70,
+    defaultHeight: 8,
     defaultAlign: 'center',
-    description: 'Nomor registrasi persuratan resmi',
+    description: 'Nama rombongan belajar utama untuk stiker ruangan atau plang kelas',
   },
   {
-    id: 'col-doc-date',
-    name: 'Tanggal Penerbitan Dokumen',
-    sourceColumn: 'documents.issue_date',
-    tagKey: '{{tanggal}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'Jakarta, 03 September 2026',
+    id: 'col-room-short-name',
+    name: 'Nama Singkat Kelas',
+    sourceColumn: 'classes.short_name',
+    tagKey: '{{kelas_singkat}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'X RPL 1',
+    defaultWidth: 40,
+    defaultHeight: 7,
+    defaultAlign: 'center',
+    description: 'Inisial atau singkatan rombel untuk label berukuran ringkas',
+  },
+  {
+    id: 'col-room-level',
+    name: 'Tingkat / Jenjang',
+    sourceColumn: 'classes.level',
+    tagKey: '{{tingkat}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Tingkat X (Sepuluh)',
     defaultWidth: 45,
     defaultHeight: 5,
     defaultAlign: 'center',
-    description: 'Kota dan tanggal penerbitan dokumen resmi',
+    description: 'Jenjang kelas (X, XI, XII)',
   },
   {
-    id: 'col-principal-name',
-    name: 'Nama Kepala Sekolah',
-    sourceColumn: 'principals.name',
-    tagKey: '{{kepala_sekolah}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'Drs. H. Ahmad Sudrajat, M.Pd',
-    defaultWidth: 50,
+    id: 'col-room-major-name',
+    name: 'Program Keahlian (Jurusan)',
+    sourceColumn: 'majors.name',
+    tagKey: '{{jurusan}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Rekayasa Perangkat Lunak',
+    defaultWidth: 65,
+    defaultHeight: 6,
+    defaultAlign: 'center',
+    description: 'Nama program keahlian kejuruan kelas',
+  },
+  {
+    id: 'col-room-major-code',
+    name: 'Kode Singkatan Jurusan',
+    sourceColumn: 'majors.code',
+    tagKey: '{{kode_jurusan}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'RPL',
+    defaultWidth: 25,
     defaultHeight: 5,
     defaultAlign: 'center',
   },
   {
-    id: 'col-principal-nip',
-    name: 'NIP Kepala Sekolah',
-    sourceColumn: 'principals.nip',
-    tagKey: '{{nip_kepsek}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'NIP. 19740512 199903 1 004',
-    defaultWidth: 50,
-    defaultHeight: 5,
-    defaultAlign: 'center',
-  },
-  {
-    id: 'col-school-name',
-    name: 'Nama Sekolah',
-    sourceColumn: 'schools.name',
-    tagKey: '{{nama_sekolah}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'SMK TEKNOLOGI INFORMASI NUSANTARA',
+    id: 'col-room-name',
+    name: 'Nama Ruangan / Lab',
+    sourceColumn: 'rooms.name',
+    tagKey: '{{nama_ruangan}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Ruang Teori R-204',
     defaultWidth: 60,
+    defaultHeight: 7,
+    defaultAlign: 'center',
+    description: 'Nama ruang kelas atau laboratorium tempat rombel beraktivitas',
+  },
+  {
+    id: 'col-room-code',
+    name: 'Kode Ruangan / Nomor Pintu',
+    sourceColumn: 'rooms.code',
+    tagKey: '{{kode_ruangan}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'R-204',
+    defaultWidth: 30,
+    defaultHeight: 6,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-building',
+    name: 'Gedung & Lokasi Lantai',
+    sourceColumn: 'rooms.building',
+    tagKey: '{{gedung_lokasi}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Gedung B - Lantai 2',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+    description: 'Blok gedung dan lantai penempatan ruangan',
+  },
+  {
+    id: 'col-room-capacity',
+    name: 'Kapasitas Ruangan',
+    sourceColumn: 'rooms.capacity',
+    tagKey: '{{kapasitas_ruangan}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: '36 Kursi & Meja',
+    defaultWidth: 40,
     defaultHeight: 5,
     defaultAlign: 'center',
   },
   {
-    id: 'col-school-npsn',
-    name: 'NPSN Sekolah',
-    sourceColumn: 'schools.npsn',
-    tagKey: '{{npsn}}',
-    category: 'Sekolah & Pengesahan',
-    sampleValue: 'NPSN: 20108492',
+    id: 'col-room-student-count',
+    name: 'Jumlah Siswa Kelas',
+    sourceColumn: 'classes.student_count',
+    tagKey: '{{jumlah_siswa}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: '36 Siswa (18 L / 18 P)',
+    defaultWidth: 45,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-homeroom-teacher',
+    name: 'Nama Wali Kelas',
+    sourceColumn: 'teachers.name',
+    tagKey: '{{wali_kelas}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Budi Raharjo, S.Kom',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-homeroom-nip',
+    name: 'NIP Wali Kelas',
+    sourceColumn: 'teachers.nip',
+    tagKey: '{{nip_wali_kelas}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'NIP. 19800101 200501 1 002',
+    defaultWidth: 45,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-homeroom-phone',
+    name: 'Kontak / No. HP Wali Kelas',
+    sourceColumn: 'teachers.phone',
+    tagKey: '{{kontak_wali_kelas}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: '0812-3456-7890',
+    defaultWidth: 40,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-leader',
+    name: 'Ketua Kelas / Murid',
+    sourceColumn: 'classes.leader_student',
+    tagKey: '{{ketua_kelas}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Muhammad Rizky Firdaus',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-academic-year',
+    name: 'Tahun Ajaran Aktif',
+    sourceColumn: 'academic_years.year',
+    tagKey: '{{tahun_ajaran}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: '2025/2026',
+    defaultWidth: 35,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-room-semester',
+    name: 'Semester Aktif',
+    sourceColumn: 'academic_years.semester',
+    tagKey: '{{semester}}',
+    category: 'Data Ruang & Kelas',
+    datasetTypes: ['kelas'],
+    sampleValue: 'Semester Ganjil',
     defaultWidth: 35,
     defaultHeight: 5,
     defaultAlign: 'center',
   },
 
-  // 5. TABEL RAPOR & AKADEMIK (TIPE TABLE)
+  // ==========================================
+  // 5. DATA GURU & TENAGA KEPENDIDIKAN (Khusus Dataset Guru)
+  // ==========================================
+  {
+    id: 'col-guru-name',
+    name: 'Nama Lengkap & Gelar Guru',
+    sourceColumn: 'teachers.name',
+    tagKey: '{{nama_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: 'Drs. Supriyadi, M.Kom',
+    defaultWidth: 65,
+    defaultHeight: 6,
+    defaultAlign: 'center',
+    description: 'Nama lengkap beserta gelar akademik GTK',
+  },
+  {
+    id: 'col-guru-nip',
+    name: 'NIP Guru / Pegawai',
+    sourceColumn: 'teachers.nip',
+    tagKey: '{{nip_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: '19750314 200212 1 003',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-nuptk',
+    name: 'NUPTK Guru',
+    sourceColumn: 'teachers.nuptk',
+    tagKey: '{{nuptk_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: '4239753655200022',
+    defaultWidth: 45,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-position',
+    name: 'Jabatan / Tugas Tambahan',
+    sourceColumn: 'teachers.position',
+    tagKey: '{{jabatan_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: 'Guru Madya / Koordinator Lab RPL',
+    defaultWidth: 60,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-subject',
+    name: 'Mata Pelajaran Diampu',
+    sourceColumn: 'subjects.name',
+    tagKey: '{{mata_pelajaran}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: 'Pemrograman Web & Perangkat Bergerak',
+    defaultWidth: 60,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-rank',
+    name: 'Pangkat / Golongan Ruang',
+    sourceColumn: 'teachers.rank',
+    tagKey: '{{pangkat_golongan}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: 'Pembina / IV-a',
+    defaultWidth: 40,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-phone',
+    name: 'No. WhatsApp / HP Guru',
+    sourceColumn: 'teachers.phone',
+    tagKey: '{{kontak_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: '0813-9876-5432',
+    defaultWidth: 40,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-guru-email',
+    name: 'Email Resmi Sekolah',
+    sourceColumn: 'teachers.email',
+    tagKey: '{{email_guru}}',
+    category: 'Data Guru & Tenaga Kependidikan',
+    datasetTypes: ['guru'],
+    sampleValue: 'supriyadi@smkti-nusantara.sch.id',
+    defaultWidth: 55,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+
+  // ==========================================
+  // 6. TABEL RAPOR & AKADEMIK (TIPE TABLE - Khusus Siswa)
+  // ==========================================
   {
     id: 'col-table-rapor-grades',
     name: 'Tabel Nilai Rapor Siswa & Capaian',
@@ -280,6 +585,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     tagKey: '{{tabel_nilai_rapor}}',
     type: 'table',
     category: 'Tabel Rapor & Akademik',
+    datasetTypes: ['siswa'],
     sampleValue: 'Tabel 14 Mata Pelajaran (Nilai Akhir & Capaian Kompetensi)',
     defaultWidth: 94,
     defaultHeight: 38,
@@ -316,6 +622,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     tagKey: '{{tabel_ekstrakurikuler}}',
     type: 'table',
     category: 'Tabel Rapor & Akademik',
+    datasetTypes: ['siswa'],
     sampleValue: 'Tabel Nilai & Keterangan Kegiatan Ekstrakurikuler Siswa',
     defaultWidth: 94,
     defaultHeight: 18,
@@ -340,6 +647,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     tagKey: '{{tabel_presensi}}',
     type: 'table',
     category: 'Tabel Rapor & Akademik',
+    datasetTypes: ['siswa'],
     sampleValue: 'Tabel Rekapitulasi Presensi Semester (Sakit, Izin, Alpa)',
     defaultWidth: 60,
     defaultHeight: 16,
@@ -356,4 +664,115 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
       { no: 3, keterangan: 'Tanpa Keterangan (Alpa)', jumlah: '0 Hari' },
     ],
   },
+
+  // ==========================================
+  // 7. SEKOLAH & PENGESAHAN (Umum untuk Semua Dataset)
+  // ==========================================
+  {
+    id: 'col-doc-number',
+    name: 'Nomor Surat / Dokumen',
+    sourceColumn: 'documents.document_number',
+    tagKey: '{{nomor_surat}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'No: 421.5/108/SMK-TI/VI/2026',
+    defaultWidth: 55,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+    description: 'Nomor registrasi persuratan atau penomoran dokumen resmi',
+  },
+  {
+    id: 'col-doc-date',
+    name: 'Tanggal Penerbitan / Cetak',
+    sourceColumn: 'documents.issue_date',
+    tagKey: '{{tanggal}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'Jakarta, 03 September 2026',
+    defaultWidth: 45,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+    description: 'Kota dan tanggal penerbitan dokumen resmi',
+  },
+  {
+    id: 'col-principal-name',
+    name: 'Nama Kepala Sekolah',
+    sourceColumn: 'principals.name',
+    tagKey: '{{kepala_sekolah}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'Drs. H. Ahmad Sudrajat, M.Pd',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-principal-nip',
+    name: 'NIP Kepala Sekolah',
+    sourceColumn: 'principals.nip',
+    tagKey: '{{nip_kepsek}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'NIP. 19740512 199903 1 004',
+    defaultWidth: 50,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-school-name',
+    name: 'Nama Sekolah',
+    sourceColumn: 'schools.name',
+    tagKey: '{{nama_sekolah}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'SMK TEKNOLOGI INFORMASI NUSANTARA',
+    defaultWidth: 60,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-school-npsn',
+    name: 'NPSN Sekolah',
+    sourceColumn: 'schools.npsn',
+    tagKey: '{{npsn}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'NPSN: 20108492',
+    defaultWidth: 35,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
+  {
+    id: 'col-school-address',
+    name: 'Alamat Lengkap Sekolah',
+    sourceColumn: 'schools.address',
+    tagKey: '{{alamat_sekolah}}',
+    category: 'Sekolah & Pengesahan',
+    datasetTypes: ['siswa', 'kelas', 'guru'],
+    sampleValue: 'Jl. Pendidikan Terpadu No. 45, Bandung',
+    defaultWidth: 70,
+    defaultHeight: 5,
+    defaultAlign: 'center',
+  },
 ];
+
+/**
+ * Filter kolom DB yang tersedia berdasarkan jenis dataset aktif
+ */
+export function getDbColumnsByDataset(datasetType?: TemplateDatasetType): DbTagColumnDefinition[] {
+  const target = datasetType || 'siswa';
+  return AVAILABLE_DB_TAG_COLUMNS.filter(
+    (col) => !col.datasetTypes || col.datasetTypes.includes(target)
+  );
+}
+
+/**
+ * Mendapatkan daftar kategori yang aktif untuk jenis dataset tertentu
+ */
+export function getCategoriesByDataset(datasetType?: TemplateDatasetType): DbTagCategory[] {
+  const cols = getDbColumnsByDataset(datasetType);
+  const set = new Set<DbTagCategory>();
+  cols.forEach((c) => set.add(c.category));
+  return Array.from(set);
+}
+

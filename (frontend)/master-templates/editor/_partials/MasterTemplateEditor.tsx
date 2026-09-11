@@ -6,8 +6,8 @@ import StudioHeader from './StudioHeader';
 import TagListPanel, { BlankoFileInfo } from './TagListPanel';
 import CanvasWorkspace from './CanvasWorkspace';
 import TagInspectorPanel from './TagInspectorPanel';
-import { MasterDocumentTemplate, MarkingTag } from '../../../_components/types';
-import { AVAILABLE_DB_TAG_COLUMNS } from '../../../_components/documentTagFields';
+import { MasterDocumentTemplate, MarkingTag, TemplateDatasetType } from '../../../_components/types';
+import { AVAILABLE_DB_TAG_COLUMNS, getDbColumnsByDataset } from '../../../_components/documentTagFields';
 import {
   getMasterTemplateById,
   saveMasterTemplateToStorage,
@@ -31,6 +31,7 @@ export default function MasterTemplateEditor() {
       title: 'Template Sertifikat Baru',
       description: 'Konfigurasi cetak sertifikat / dokumen resmi dengan marking visual.',
       category: 'Sertifikat',
+      datasetType: 'siswa',
       paperSize: 'A4',
       orientation: 'landscape',
       blankPdfUrl: '',
@@ -54,6 +55,7 @@ export default function MasterTemplateEditor() {
 
   // Document states
   const [title, setTitle] = useState(template.title);
+  const [datasetType, setDatasetType] = useState<TemplateDatasetType>(template.datasetType || 'siswa');
   const [paperSize, setPaperSize] = useState<MasterDocumentTemplate['paperSize']>(template.paperSize || 'A4');
   const [orientation, setOrientation] = useState(template.orientation);
   const [rotation, setRotation] = useState<number>(() => {
@@ -87,6 +89,7 @@ export default function MasterTemplateEditor() {
   // Keep internal state updated when template loads
   useEffect(() => {
     setTitle(template.title);
+    setDatasetType(template.datasetType || 'siswa');
     setPaperSize(template.paperSize || 'A4');
     setOrientation(template.orientation);
     setRotation(
@@ -139,12 +142,13 @@ export default function MasterTemplateEditor() {
   // Add a brand new tag to canvas
   const handleAddNewTag = () => {
     const tagIndex = markings.length + 1;
-    const defaultCol = AVAILABLE_DB_TAG_COLUMNS[0];
+    const availableCols = getDbColumnsByDataset(datasetType);
+    const defaultCol = availableCols[0] || AVAILABLE_DB_TAG_COLUMNS[0];
     const nextY = Math.min(25 + ((markings.length * 7) % 55), 80);
 
     const newTag: MarkingTag = {
       id: `tag-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      name: `Tag ${tagIndex} (Nama Siswa)`,
+      name: `Tag ${tagIndex} (${defaultCol.name})`,
       sourceColumn: defaultCol.sourceColumn,
       tagKey: defaultCol.tagKey,
       label: defaultCol.name,
@@ -267,6 +271,7 @@ export default function MasterTemplateEditor() {
     const updated: MasterDocumentTemplate = {
       ...template,
       title: title.trim() || 'Template Tanpa Judul',
+      datasetType,
       paperSize,
       orientation,
       rotation,
@@ -316,6 +321,11 @@ export default function MasterTemplateEditor() {
             setTitle(val);
             setIsDirty(true);
           }}
+          datasetType={datasetType}
+          onDatasetTypeChange={(val) => {
+            setDatasetType(val);
+            setIsDirty(true);
+          }}
           markings={markings}
           selectedTagId={selectedTagId}
           onSelectTag={setSelectedTagId}
@@ -347,6 +357,7 @@ export default function MasterTemplateEditor() {
         {/* RIGHT PANEL: Tag Inspector Panel */}
         <TagInspectorPanel
           selectedTag={selectedTag}
+          datasetType={datasetType}
           onUpdateTag={handleUpdateSelectedTag}
           onRemoveTag={handleRemoveTag}
           onDuplicateTag={handleDuplicateTag}

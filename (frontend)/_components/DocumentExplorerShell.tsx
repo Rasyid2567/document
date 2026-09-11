@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import {
   PlusIcon,
   UploadSimpleIcon,
@@ -15,7 +16,7 @@ import FileGridView from '../_partials/FileGridView';
 import FileListView from '../_partials/FileListView';
 import FilePreviewModal from '../_partials/FilePreviewModal';
 import MasterTemplateGrid from '../master-templates/_partials/MasterTemplateGrid';
-import DocumentExportDrawer from './DocumentExportDrawer';
+import DocumentPrintPreviewModal from './DocumentPrintPreviewModal';
 import Confirm from '@/externals/components/popups/Confirm';
 import {
   FolderNode,
@@ -58,10 +59,16 @@ export default function DocumentExplorerShell({
     getMasterTemplates()
   );
 
-  // Sync templates on navigation or pathname change
+  // Sync state on URL pathname and search parameters change (supports new tab and link clicks)
   useEffect(() => {
     setMasterTemplates(getMasterTemplates());
-  }, [pathname]);
+    if (pathname.includes('master-templates')) {
+      setActiveView('master-templates');
+    } else {
+      setActiveView('files');
+      setActiveFolderId(searchParams.get('folder') || null);
+    }
+  }, [pathname, searchParams]);
 
   // Active folder / special filter
   const [activeFolderId, setActiveFolderId] = useState<string | null>(() => {
@@ -385,13 +392,13 @@ export default function DocumentExplorerShell({
                 </div>
 
                 {/* Create New Master Template */}
-                <button
-                  onClick={handleCreateNewTemplate}
+                <Link
+                  href="/document/master-templates/editor"
                   className="btn !h-8 h-8 text-xs px-3.5 flex items-center gap-1.5 shadow-xs"
                 >
                   <PlusIcon size={15} weight="bold" />
                   <span>Tambah Master</span>
-                </button>
+                </Link>
               </div>
             </header>
 
@@ -417,14 +424,16 @@ export default function DocumentExplorerShell({
         onDownload={handleDownloadFile}
       />
 
-      <DocumentExportDrawer
-        show={showExportDrawer}
-        onClose={() => {
-          setShowExportDrawer(false);
-          setExportingTemplate(null);
-        }}
-        template={exportingTemplate}
-      />
+      {Boolean(showExportDrawer && exportingTemplate) && (
+        <DocumentPrintPreviewModal
+          show={showExportDrawer}
+          onClose={() => {
+            setShowExportDrawer(false);
+            setExportingTemplate(null);
+          }}
+          template={exportingTemplate}
+        />
+      )}
 
       {/* Delete File Confirm */}
       <Confirm

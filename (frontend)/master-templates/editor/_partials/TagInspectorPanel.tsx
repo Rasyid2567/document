@@ -18,11 +18,16 @@ import {
   MinusIcon,
 } from '@phosphor-icons/react';
 import { cn } from '@/externals/utils/fe';
-import { MarkingTag, MasterDocumentTemplate } from '../../../_components/types';
-import { AVAILABLE_DB_TAG_COLUMNS } from '../../../_components/documentTagFields';
+import { MarkingTag, MasterDocumentTemplate, TemplateDatasetType } from '../../../_components/types';
+import {
+  AVAILABLE_DB_TAG_COLUMNS,
+  getDbColumnsByDataset,
+  getCategoriesByDataset,
+} from '../../../_components/documentTagFields';
 
 interface TagInspectorPanelProps {
   selectedTag: MarkingTag | null;
+  datasetType?: TemplateDatasetType;
   onUpdateTag: (updates: Partial<MarkingTag>) => void;
   onRemoveTag: (tagId: string) => void;
   onDuplicateTag?: (tagId: string) => void;
@@ -47,6 +52,7 @@ const FONT_SIZE_PRESETS = [10, 12, 14, 16, 20, 28, 36];
 
 export default function TagInspectorPanel({
   selectedTag,
+  datasetType = 'siswa',
   onUpdateTag,
   onRemoveTag,
   onDuplicateTag,
@@ -172,15 +178,21 @@ export default function TagInspectorPanel({
 
           {/* DB Column Selector */}
           <div>
-            <label className="text-[10px] font-semibold text-slate-600 block mb-1">
-              Kolom Database (SIPAS)
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[10px] font-semibold text-slate-600">
+                Kolom Database (SIPAS)
+              </label>
+              <span className="text-[9px] text-slate-400 capitalize font-medium">
+                Dataset: {datasetType}
+              </span>
+            </div>
             <select
               value={selectedTag.sourceColumn || ''}
               onChange={(e) => {
-                const matched = AVAILABLE_DB_TAG_COLUMNS.find(
-                  (c) => c.sourceColumn === e.target.value
-                );
+                const availableCols = getDbColumnsByDataset(datasetType);
+                const matched =
+                  availableCols.find((c) => c.sourceColumn === e.target.value) ||
+                  AVAILABLE_DB_TAG_COLUMNS.find((c) => c.sourceColumn === e.target.value);
                 if (matched) {
                   const colType = matched.type || 'field';
                   const isTable = colType === 'table';
@@ -225,21 +237,19 @@ export default function TagInspectorPanel({
               className="w-full text-xs px-2.5 py-1.5 bg-white border border-slate-200 rounded outline-hidden focus:border-primary font-medium text-slate-800 cursor-pointer shadow-2xs"
             >
               <option value="" disabled>-- Pilih Kolom Database --</option>
-              {[
-                'Data Siswa',
-                'Akademik & Kelas',
-                'Nilai & Prestasi',
-                'Sekolah & Pengesahan',
-                'Tabel Rapor & Akademik',
-              ].map((cat) => (
-                <optgroup key={cat} label={`📁 ${cat}`}>
-                  {AVAILABLE_DB_TAG_COLUMNS.filter((c) => c.category === cat).map((col) => (
-                    <option key={col.id} value={col.sourceColumn}>
-                      {col.name} ({col.sourceColumn})
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
+              {getCategoriesByDataset(datasetType).map((cat) => {
+                const cols = getDbColumnsByDataset(datasetType).filter((c) => c.category === cat);
+                if (cols.length === 0) return null;
+                return (
+                  <optgroup key={cat} label={`📁 ${cat}`}>
+                    {cols.map((col) => (
+                      <option key={col.id} value={col.sourceColumn}>
+                        {col.name} ({col.sourceColumn})
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </div>
 
