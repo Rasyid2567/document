@@ -1,10 +1,10 @@
 # Sub-Aplikasi "Document" (E-Dokumen & Template Marking Engine)
 
-Sub-aplikasi **Document** (`app/document/`) adalah modul pusat repositori berkas terintegrasi dan generator dokumen otomatis (*Document Template & Injection Engine*) untuk ekosistem sekolah digital **SIPAS**.
+Sub-aplikasi **Document** (`app/document/`) adalah modul pusat repositori berkas terintegrasi dan generator dokumen otomatis (*Document Template & Injection Engine*) untuk ekosistem sekolah digital **Flourish**.
 
 ### 🎯 Tujuan & Filosofi Fungsional
 1. **Bukan Personal Cloud Storage**: Sub-aplikasi ini **tidak ditujukan** sebagai cloud drive manual untuk unggah file/buat folder secara bebas oleh user.
-2. **Pusat Pengelolaan Berkas Terintegrasi**: Berfungsi sebagai repositori sentral untuk mengorganisir, memantau, mempratinjau, dan mengunduh berkas-berkas yang **sudah diunggah otomatis dari berbagai sub-aplikasi SIPAS** (seperti modul Kurikulum, Presensi, Jurnal, Tatib, Konseling, dll).
+2. **Pusat Pengelolaan Berkas Terintegrasi**: Berfungsi sebagai repositori sentral untuk mengorganisir, memantau, mempratinjau, dan mengunduh berkas-berkas yang **sudah diunggah otomatis dari berbagai sub-aplikasi Flourish** (seperti modul Kurikulum, Presensi, Jurnal, Tatib, Konseling, dll).
 3. **Limitasi Kapasitas Penyimpanan**: Menampilkan kuota kapasitas drive per user/sekolah dengan tampilan ringkas dan elegan bergaya **Google Drive** (icon cloud, meter bar, dan informasi kuota terpakai).
 4. **Master Dokumen & Export Engine**: Menyediakan konfigurasi template dokumen (sertifikat, piagam, surat resmi) dengan visual PDF marking studio dan flow ekspor data dinamis.
 
@@ -14,7 +14,7 @@ Sub-aplikasi **Document** (`app/document/`) adalah modul pusat repositori berkas
 
 ### A. Konsep Full-Canvas Split View
 - **Header Selaras (`h-14` / 56px)**: Tinggi header sidebar dan header konten sebelah kanan dibuat sama persis (`h-14` / 56px) untuk menghasilkan transisi border horizontal yang rapi dan konsisten.
-- **Header Sidebar Berimbang (Grid)**: Menggunakan layout grid 3 kolom (`auto - 1fr - auto`) dengan tombol *Back* ke Dashboard SIPAS di sisi kiri dan nama sub-aplikasi **"E-Dokumen"** tepat di tengah.
+- **Header Sidebar Berimbang (Grid)**: Menggunakan layout grid 3 kolom (`auto - 1fr - auto`) dengan tombol *Back* ke Dashboard Flourish di sisi kiri dan nama sub-aplikasi **"E-Dokumen"** tepat di tengah.
 - **Left Panel (Sidebar Tree Navigation)**:
   1. **Home** (`/document`): Pintu masuk utama dengan ikon *House*.
   2. **Master Dokumen**: Pinned item khusus tepat di bawah Home dengan ikon *upload* berwarna biru.

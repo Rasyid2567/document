@@ -39,7 +39,7 @@ Halaman **Studio Editor Master Template** dirancang sebagai antarmuka visual ter
    - **Header Sejajar**: Tinggi `min-h-[40px]`, label "Properti Tag", tombol `Duplikat` (menyalin tag dengan posisi bergeser), dan tombol `Hapus`.
    - **State Kosong Bersih & Minimalis**: Ketika belum ada tag terpilih, hanya menampilkan ikon dan teks sederhana "Tidak Ada Tag Terpilih" tanpa kartu atau informasi berlebih.
    - **Bebas Badge Redundan**: Tampilan bersih tanpa badge tipe teks, dimensi, atau kolom DB.
-   - **Kartu Sumber Data & Label**: Nama tag, dropdown pemilihan kolom database SIPAS berkategori, kode token tag (`{{nama}}`), pratinjau teks (*sample value*), dan toggle *Muncul di Semua Halaman* (multi-page repeating).
+   - **Kartu Sumber Data & Label**: Nama tag, dropdown pemilihan kolom database Flourish berkategori, kode token tag (`{{nama}}`), pratinjau teks (*sample value*), dan toggle *Muncul di Semua Halaman* (multi-page repeating).
    - **Kartu Format Tipografi**: Pilihan font (Helvetica, Times-Roman, Courier), ukuran font dengan slider + stepper `[-] / [+]` + preset chips (`10`, `12`, `14`, `16`, `20`, `28`, `36`), tombol *Tebal* & *Miring*, serta perataan horizontal (Kiri, Tengah, Kanan) dan vertikal (Atas, Tengah, Bawah).
    - **Kartu Warna & Transparansi**: Pemilih warna sistem (*native color picker*) + input kode HEX + 8 preset swatch warna resmi + slider transparansi/opacity bersih tanpa icon.
    - **Kartu Kotak Pembatas (Bounding Box)**: Pengatur lebar & tinggi kotak pembatas teks dengan slider dan tombol preset cepat (`30%`, `50%`, `70%`, `90%`, `Auto`).
@@ -95,7 +95,7 @@ app/document/(frontend)/master-templates/editor/
 2. **Duplikasi Tag Cerdas**:
    - Fungsi `handleDuplicateTag` menyalin seluruh atribut tag aktif (font, ukuran, warna, perataan, kotak pembatas) dan menempatkannya dengan sedikit offset `+3%` pada koordinat X dan Y agar langsung terlihat di kanvas.
 3. **Penyaringan Kolom Database Dinamis**:
-   - Berdasarkan `datasetType` aktif, dropdown kolom database SIPAS pada panel kanan otomatis hanya menampilkan kategori dan kolom yang relevan (misal kolom ruang/gedung/wali kelas saat mode `kelas`, atau kolom NISN/nama orang tua/nilai rapor saat mode `siswa`).
+   - Berdasarkan `datasetType` aktif, dropdown kolom database Flourish pada panel kanan otomatis hanya menampilkan kategori dan kolom yang relevan (misal kolom ruang/gedung/wali kelas saat mode `kelas`, atau kolom NISN/nama orang tua/nilai rapor saat mode `siswa`).
 4. **Penyelarasan Desain Kiri-Kanan**:
    - Latar belakang: `bg-slate-50` dengan border pembatas `border-slate-200/80`.
    - Header bar internal: tinggi seragam `min-h-[40px] px-3.5 pt-2 pb-2.5`, divider inset horizontal `mx-3.5 border-b border-slate-200/90`.
@@ -108,7 +108,7 @@ app/document/(frontend)/master-templates/editor/
 - [x] Sinkronisasi styling panel kanan agar identik dengan preferensi panel kiri & header.
 - [x] Penambahan fitur duplikasi tag cepat (*quick duplicate*).
 - [x] Penambahan field Sumber Data Utama di sisi kiri bawah unggah blanko (tanpa tanda kurung).
-- [x] Kolom database SIPAS dinamis per jenis dataset (Siswa, Kelas/Ruang, Guru/GTK).
+- [x] Kolom database Flourish dinamis per jenis dataset (Siswa, Kelas/Ruang, Guru/GTK).
 - [x] Integrasi ekspor multi-entitas (Siswa vs Rombel/Kelas) pada DocumentExportDrawer.
 - [x] Penambahan stepper ukuran font & tombol preset ukuran huruf standar.
 - [x] Penambahan tombol 1-klik *Pusatkan X (50%)* untuk sertifikat/piagam.

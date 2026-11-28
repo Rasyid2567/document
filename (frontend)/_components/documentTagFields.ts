@@ -85,7 +85,7 @@ export const AVAILABLE_DB_TAG_COLUMNS: DbTagColumnDefinition[] = [
     defaultWidth: 70,
     defaultHeight: 7,
     defaultAlign: 'center',
-    description: 'Nama lengkap siswa sesuai data induk Dapodik/SIPAS',
+    description: 'Nama lengkap siswa sesuai data induk Dapodik/Flourish',
   },
   {
     id: 'col-student-nisn',

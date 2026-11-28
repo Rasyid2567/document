@@ -1,7 +1,7 @@
 # Dokumentasi Menu: Master Dokumen (Master Templates)
 
 ## 1. Overview & Tujuan
-Menu **Master Dokumen** (`/document/master-templates`) adalah antarmuka manajemen cetak dan konfigurasi dokumen dinamis di sub-aplikasi Dokumen SIPAS. Modul ini memungkinkan administrator dan staf kurikulum untuk:
+Menu **Master Dokumen** (`/document/master-templates`) adalah antarmuka manajemen cetak dan konfigurasi dokumen dinamis di sub-aplikasi Dokumen Flourish. Modul ini memungkinkan administrator dan staf kurikulum untuk:
 - Mengelola daftar template blanko/dokumen institusi (ijazah, sertifikat, surat keputusan kelas, SK tugas mengajar guru, dll).
 - Melakukan konfigurasi koordinat dan penempatan tag variabel dinamis melalui visual editor canvas.
 - Membuka modal pratinjau live injection dan mencetak atau mengekspor batch dokumen ke dalam bentuk Single PDF Gabungan ataupun arsip ZIP terpisah.
