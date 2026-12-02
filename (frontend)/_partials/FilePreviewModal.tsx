@@ -93,7 +93,7 @@ export default function FilePreviewModal({
               </h4>
               <p className="text-[10px] sm:text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
                 Pratinjau digital isi berkas. Dokumen ini telah diverifikasi dan tersimpan secara
-                terenkripsi dalam repositori digital sekolah SIPAS.
+                terenkripsi dalam repositori digital sekolah Flourish.
               </p>
             </div>
 

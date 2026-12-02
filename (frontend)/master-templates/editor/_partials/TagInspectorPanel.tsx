@@ -180,7 +180,7 @@ export default function TagInspectorPanel({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-[10px] font-semibold text-slate-600">
-                Kolom Database (SIPAS)
+                Kolom Database (Flourish)
               </label>
               <span className="text-[9px] text-slate-400 capitalize font-medium">
                 Dataset: {datasetType}

@@ -51,7 +51,7 @@ export default function FileGridView({
         </div>
         <h4 className="text-sm font-bold text-slate-700">Folder Masih Kosong</h4>
         <p className="text-xs text-slate-400 max-w-sm mt-1">
-          Belum ada berkas dalam direktori ini. Berkas akan terisi secara otomatis dari modul SIPAS terkait.
+          Belum ada berkas dalam direktori ini. Berkas akan terisi secara otomatis dari modul Flourish terkait.
         </p>
       </div>
     );

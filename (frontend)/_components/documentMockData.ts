@@ -689,7 +689,7 @@ export const initialMasterTemplates: MasterDocumentTemplate[] = [
         tagKey: '{{footer_dokumen}}',
         type: 'field',
         showOnAllPages: true,
-        sampleValue: 'Buku Rapor Digital SIPAS • Diterbitkan secara resmi oleh sistem kurikulum sekolah',
+        sampleValue: 'Buku Rapor Digital Flourish • Diterbitkan secara resmi oleh sistem kurikulum sekolah',
         x: 50,
         y: 96,
         width: 90,
@@ -1720,7 +1720,7 @@ export const sampleTeachers: TeacherDataSource[] = [
   },
 ];
 
-const MASTER_TEMPLATES_STORAGE_KEY = 'sipas_document_master_templates_v3';
+const MASTER_TEMPLATES_STORAGE_KEY = 'flourish_document_master_templates_v3';
 
 export function getMasterTemplates(): MasterDocumentTemplate[] {
   if (typeof window === 'undefined') return initialMasterTemplates;

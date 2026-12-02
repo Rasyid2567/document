@@ -407,7 +407,7 @@ export default function DocumentPrintPreviewModal({
       total_selected: totalSelectedCount,
     };
 
-    console.info('SIPAS Document Export Payload (Ready for API):', payload);
+    console.info('Flourish Document Export Payload (Ready for API):', payload);
 
     if (action === 'print') {
       window.print();
@@ -426,7 +426,7 @@ export default function DocumentPrintPreviewModal({
             setGenerationProgress(0);
 
             const blobContent = [
-              'SIPAS DOKUMEN BATCH EXPORT',
+              'FLOURISH DOKUMEN BATCH EXPORT',
               `Template: ${template.title}`,
               `Sumber Data Utama: ${datasetType.toUpperCase()}`,
               `Mode Seleksi: ${isAll ? 'SEMUA DATA HASIL FILTER (is_all: true)' : 'SPESIFIK (is_all: false)'}`,

@@ -13,7 +13,6 @@ export const dummyUser: typeUserAuthed = {
   username: 'admin_document',
   name: 'Administrator Dokumen',
   user_type: 'Admin',
-  authStatus: 'authed',
   roles: {
     document: {
       user_role_id: 1,
@@ -60,10 +59,10 @@ export default function DocumentLayout({ children }: { children: ReactNode }) {
       <ContextApp.Provider value={{ ca }}>
         <PeriodWarning UserAuthed={UserAuthed} />
         <main className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col antialiased text-slate-800">
-          {UserAuthed?.authStatus && [200, 202, 422].includes(StatusCode) ? (
+          {UserAuthed?.id && [200, 202, 422].includes(StatusCode) ? (
             children
           ) : (
-            <Loading statusCode={UserAuthed?.authStatus ? StatusCode : undefined} className="h-screen" />
+            <Loading statusCode={UserAuthed?.id ? StatusCode : undefined} className="h-screen" />
           )}
         </main>
         <ToastContainer position="bottom-right" autoClose={3000} theme="colored" />
