@@ -96,7 +96,7 @@ export default function FolderTreeSidebar({
                 title={isExpanded ? 'Tutup folder' : 'Buka folder'}
               >
                 {isExpanded ? (
-                   <CaretDownIcon size={12} weight="bold" />
+                  <CaretDownIcon size={12} weight="bold" />
                 ) : (
                   <CaretRightIcon size={12} weight="bold" />
                 )}
@@ -200,6 +200,7 @@ export default function FolderTreeSidebar({
           href="/"
           title="Kembali ke Dashboard Utama"
           className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          style={{ opacity: 0, pointerEvents: 'none' }} // <--- !!! emergency just for singeleton app
         >
           <ArrowLeftIcon size={18} weight="bold" />
         </Link>
@@ -210,7 +211,6 @@ export default function FolderTreeSidebar({
           </span>
         </div>
 
-        {/* Spacer for balance */}
         <div className="w-8" />
       </div>
 
@@ -301,6 +301,6 @@ export default function FolderTreeSidebar({
           </div>
         </div>
       </div>
-    </aside>
+    </aside >
   );
 }

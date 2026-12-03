@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { ContextGlobal } from '@/externals/components/ContextGlobal';
 import { ToastContainer } from 'react-toastify';
 import Loading from '@/externals/components/Loading';
-import PeriodWarning from '@/internals/components/PeriodWarning';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const dummyUser: typeUserAuthed = {
@@ -57,7 +56,6 @@ export default function DocumentLayout({ children }: { children: ReactNode }) {
   return (
     <ContextGlobal.Provider value={{ UserAuthed, setUserAuthed, StatusCode, setStatusCode }}>
       <ContextApp.Provider value={{ ca }}>
-        <PeriodWarning UserAuthed={UserAuthed} />
         <main className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col antialiased text-slate-800">
           {UserAuthed?.id && [200, 202, 422].includes(StatusCode) ? (
             children
